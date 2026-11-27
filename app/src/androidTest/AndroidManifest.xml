@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation
+        android:name="io.github.gonicdrive.ConfigStoreInstrumentation"
+        android:targetPackage="io.github.gonicdrive"
+        android:functionalTest="true"
+        android:label="Configuration checks" />
+    <instrumentation
+        android:name="io.github.gonicdrive.LibraryCacheInstrumentation"
+        android:targetPackage="io.github.gonicdrive"
+        android:functionalTest="true"
+        android:label="Library cache checks" />
+    <instrumentation
+        android:name="io.github.gonicdrive.AudioCacheInstrumentation"
+        android:targetPackage="io.github.gonicdrive"
+        android:functionalTest="true"
+        android:label="Audio cache checks" />
+</manifest>

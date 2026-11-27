@@ -1,0 +1,19 @@
+# Build output and local tooling
+.gradle/
+.tools/
+**/build/
+
+# Machine-specific Android configuration
+local.properties
+.idea/
+*.iml
+
+# Local signing material
+*.jks
+*.keystore
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
+artifacts/*.apk

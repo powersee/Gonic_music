@@ -1,0 +1,4 @@
+PASS: Playlist source chooser loads for the new server
+PASS: Playlist selection updates the form before saving
+PASS: Server A remembers its playlist source
+PASS: Adding a server opens an empty form

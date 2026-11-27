@@ -1,0 +1,36 @@
+PASS: clear fixture preferences
+PASS: empty installation
+PASS: first server becomes current
+PASS: Keystore credential round trip
+PASS: password is encrypted in preferences
+PASS: write legacy fixture
+PASS: legacy configuration remains visible before migration
+PASS: legacy server migrates once
+PASS: migration keeps credentials
+PASS: migration keeps playlist source
+PASS: legacy keys removed after migration
+PASS: migration copies ciphertext unchanged
+PASS: repeated load does not duplicate migrated profile
+PASS: adding preserves existing server
+PASS: inactive credentials remain available
+PASS: each server retains its own source
+PASS: second server has independent random source
+PASS: new store restores current server
+PASS: editing retains stable ID without duplication
+PASS: edit updates encrypted credentials
+PASS: edit updates display name
+PASS: edit leaves other server intact
+PASS: write damaged credential fixture
+PASS: damaged inactive password does not block other servers
+PASS: damaged password reports an error
+PASS: damaged server can be repaired independently
+PASS: removing inactive server does not disconnect
+PASS: inactive delete preserves current connection
+PASS: removing current server reports disconnection
+PASS: last server deletion leaves clean setup state
+PASS: blank name falls back to hostname
+PASS: new server can be added after all are removed
+PASS: no fixture password stored in plaintext
+
+PASS: 33 configuration checks
+
