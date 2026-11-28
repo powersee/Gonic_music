@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>随行音乐 · 首页圆形按键确认稿</title>
+<style>
+:root{--page:#080e16;--bg:#0c1623;--text:#effbff;--muted:#bfcdd9;--accent:#6ae6dc;--divider:#263747;--track:#304455;--cyan:#22d9e0;--green:#35e8ac;--side:200px;--primary:232px;--gap:76px;--scale:1;font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);background:var(--page);color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh}button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid #effbff;outline-offset:5px}button{touch-action:manipulation}button:disabled{cursor:default}button svg{pointer-events:none}button{color:inherit}.preview{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:24px 36px}.review-bar,.review-note{width:min(100%,1520px,calc((100dvh - 170px)*1.77734375));margin-inline:auto}.review-bar{display:flex;align-items:center;justify-content:space-between;gap:20px}.review-heading{font-size:17px;font-weight:600;letter-spacing:.02em}.review-heading small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:#94a7b8;margin-top:7px}.review-actions{display:flex;align-items:center;gap:18px}.size-options{display:flex;align-items:center;padding:4px;gap:4px;border:1px solid #293849;border-radius:9px;background:#0f1926}.size-option{background:none;border:0;border-radius:5px;padding:10px 15px;min-height:40px;color:#9dadbd;font-size:13px}.size-option[aria-pressed="true"]{background:#263e4b;color:#c9fff3}.focus-button{min-height:44px;padding:0 14px;background:transparent;border:1px solid #334352;border-radius:7px;font-size:13px;color:#c0d0dc}.focus-button:hover{background:#1c2c3b}.frame{width:min(100%,1520px,calc((100dvh - 170px)*1.77734375));margin:0 auto;aspect-ratio:1365/768;position:relative;overflow:hidden;border:1px solid #2a3a49;border-radius:14px;background:var(--bg);box-shadow:0 28px 70px #0005}.screen{position:absolute;left:0;top:0;width:1365px;height:768px;transform-origin:top left;transform:scale(var(--scale));background:var(--bg);overflow:hidden;isolation:isolate}.aurora{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}.ribbon{position:absolute;width:710px;height:108px;left:-160px;top:250px;transform:rotate(29deg);background:radial-gradient(ellipse, #8053ce60 0%,#8053ce20 42%,transparent 72%);filter:blur(13px)}.ribbon:nth-child(2){left:-70px;top:285px;width:650px;height:80px;transform:rotate(39deg);background:radial-gradient(ellipse,#22d9e037,transparent 68%)}.ribbon:nth-child(3){left:auto;right:-135px;top:236px;transform:rotate(-29deg);background:radial-gradient(ellipse,#8053ce45,transparent 70%)}.ribbon:nth-child(4){left:auto;right:-95px;top:298px;transform:rotate(-31deg);background:radial-gradient(ellipse,#22d9e040,transparent 70%)}.ribbon:nth-child(5){left:auto;right:-65px;top:325px;width:650px;height:68px;transform:rotate(-33deg);background:radial-gradient(ellipse,#35e8ac37,transparent 72%)}.topbar{height:65px;margin:0 25px;border-bottom:1px solid var(--divider);display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.15em;font-weight:500;white-space:nowrap}.brand img{width:24px;height:24px}.navigation{display:flex;align-items:center;gap:8px}.nav-button{display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:8px;background:transparent;min-height:46px;padding:0 13px;font-size:14px;color:var(--muted)}.nav-button:hover{background:#25354580}.nav-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.metadata{position:absolute;top:122px;left:250px;right:250px;text-align:center}.status{font-size:14px;line-height:22px;color:var(--accent);margin:0 0 10px}.song-title{font-size:34px;font-weight:600;line-height:1.3;margin:0;color:var(--text);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song-artist{font-size:17px;line-height:26px;color:var(--muted);margin:10px 0 15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.timeline{display:flex;align-items:center;gap:15px;width:590px;margin:auto;height:34px}.time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px}.seek{--played:35%;flex:1;min-width:0;margin:0;height:34px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;border-radius:4px}.seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--green),var(--cyan) var(--played),var(--track) var(--played),var(--track))}.seek::-moz-range-track{height:4px;border-radius:4px;background:var(--track)}.seek::-moz-range-progress{height:4px;background:var(--accent);border-radius:4px}.seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;background:#bbfff3;border:0;border-radius:50%;opacity:0;transition:opacity 120ms}.seek:hover::-webkit-slider-thumb,.seek:focus-visible::-webkit-slider-thumb{opacity:1}.seek::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#bbfff3}.transport{position:absolute;inset:316px 0 108px;display:flex;align-items:center;justify-content:center;gap:var(--gap)}.transport-button{position:relative;display:block;flex:none;width:var(--side);height:var(--side);padding:0;border-radius:50%;border:1.3px solid #7196a68f;background:radial-gradient(ellipse at 40% 0%,#79d6e424,transparent 75%),linear-gradient(165deg,#2a3d4eea,#1a2633f5);box-shadow:inset 0 1px 2px #c1ebff28,0 0 0 3px #668a9c08,0 9px 22px #0002;transition:transform 150ms,filter 150ms}.transport-button:hover{filter:brightness(1.1)}.transport-button:active{transform:scale(.965)}.transport-button.primary{width:var(--primary);height:var(--primary);border-color:#bcfff0a0;background:radial-gradient(ellipse at 40% 0%,#ffffff24,transparent 70%),linear-gradient(135deg,var(--cyan),var(--green));box-shadow:inset 0 1px 3px #efffff60,0 0 0 3px #6ae6dc08,0 9px 30px #16d8b012}.button-icon{position:absolute;width:60px;height:60px;top:28%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 0 #062d3770)}.primary .button-icon{width:70px;height:70px;top:27%;z-index:1}.transport-label{position:absolute;left:0;right:0;top:67%;font-size:20px;line-height:28px;font-weight:600;text-align:center}.primary .transport-label{color:#073a40}.disc{position:absolute;left:50%;top:44%;width:74%;height:74%;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(circle at center,transparent 0 25px,#e0fff516 26px,transparent 27px);pointer-events:none}.disc:after{content:"";position:absolute;width:48%;height:48%;left:26%;top:26%;border-radius:50%;background:#d9fff912}.waveform{position:absolute;width:86%;height:46px;top:34%;left:7%;opacity:.18;pointer-events:none;stroke:#e6fff6;stroke-width:1.15}.queue-count{position:absolute;bottom:39px;left:0;right:0;text-align:center;color:var(--muted);font-size:17px;line-height:26px;font-variant-numeric:tabular-nums;letter-spacing:.06em}.review-note{display:flex;justify-content:space-between;gap:20px;color:#8093a6;font-size:12px;line-height:1.7}.review-note strong{font-weight:500;color:#b5c9d7}.focus-exit{display:none;position:fixed;right:16px;top:14px;z-index:20;opacity:0;transition:opacity 150ms;min-height:40px;background:#152736e6;border:1px solid #57708066;border-radius:7px;padding:0 13px;color:#c9dde8;font-size:12px}.focus-exit:focus-visible,.focus-exit:hover{opacity:1}body.focus-mode .preview{padding:0;gap:0;min-height:100dvh}body.focus-mode .review-bar,body.focus-mode .review-note{display:none}body.focus-mode .frame{width:min(100vw,177.734375dvh);border:0;border-radius:0;box-shadow:none}body.focus-mode .focus-exit{display:block}body.focus-mode:hover .focus-exit{opacity:.8}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.sheet{position:absolute;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#07121dc9;backdrop-filter:blur(9px);color:var(--text);z-index:5}.sheet[open]{display:flex;align-items:center;justify-content:center}.panel{position:relative;width:680px;max-height:620px;border:1px solid #455e70;border-radius:18px;background:#152432;box-shadow:0 24px 100px #0008;padding:30px}.panel h2{margin:0;font-size:24px;font-weight:600}.panel-note{font-size:13px;color:#a4bdcc;margin:10px 0 18px;line-height:1.8}.close-panel{position:absolute;right:17px;top:17px;width:44px;height:44px;background:transparent;border:0;border-radius:50%;font-size:28px;color:#bfcdd9}.close-panel:hover{background:#ffffff10}.track-list{display:grid;gap:4px;max-height:400px;overflow:auto;padding-right:5px}.track-row{display:flex;align-items:center;gap:16px;min-height:54px;padding:10px 14px;text-align:left;background:transparent;border:0;border-radius:8px;color:var(--muted)}.track-row:hover{background:#2b4352}.track-row[aria-current="true"]{background:#204649;color:#b7fff0}.track-number{font-size:12px;min-width:22px;font-variant-numeric:tabular-nums;color:#a6bdcb}.track-row[aria-current="true"] .track-number{color:#b7fff0}.track-row span:last-child{margin-left:auto;font-size:12px}.settings-preview{padding:20px 0;color:#bfcdd9;font-size:15px;line-height:2}.panel-action{background:#254e54;border:1px solid #6ae6dc50;border-radius:8px;padding:12px 18px;color:#d9fff9;min-height:44px}@media(max-width:740px){.review-bar,.review-note,.frame{width:100%}.preview{padding:18px 12px;gap:16px}.review-bar{align-items:flex-start;flex-direction:column;gap:14px}.review-actions{width:100%;justify-content:space-between;gap:10px}.review-heading{font-size:16px}.review-note{flex-direction:column;gap:4px}.size-option{padding:9px 14px}.frame{border-radius:8px}}@media(max-height:640px) and (min-width:741px){.review-heading small,.review-note{display:none}.preview{padding:14px 20px;gap:12px}.frame,.review-bar{width:min(100%,1520px,calc((100dvh - 100px)*1.77734375))}.review-heading{font-size:14px}.size-option{min-height:36px;padding:8px 12px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!--
+  局部调整原型；视觉依据见同目录 brand-spec.md。
+  假设：保留现有深色极光、导航、中文按钮标签，播放主键略大；只精简重复进度并改变按键几何形状和尺寸。
+  1365×768 横屏设计画布自适应；App 之外的确认工具不属于 Android 首页。
+  歌曲与时间均为演示数据。原型不连接服务器，不请求音频，不修改 Android 源码。
+-->
+<main class="preview">
+  <header class="review-bar">
+    <div class="review-heading">首页 · 圆形按键确认稿<small>保留上方进度，底部仅显示曲目序号</small></div>
+    <div class="review-actions">
+      <div class="size-options" role="group" aria-label="比较按键尺寸">
+        <button class="size-option" data-size="compact" aria-pressed="false">紧凑</button>
+        <button class="size-option" data-size="standard" aria-pressed="true">标准</button>
+        <button class="size-option" data-size="roomy" aria-pressed="false">舒展</button>
+      </div>
+      <button class="focus-button" id="focusButton">专注预览</button>
+    </div>
+  </header>
+  <section class="frame" id="frame" aria-label="随行音乐横屏首页交互原型">
+    <div class="screen" id="screen">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+        <linearGradient id="sideIcon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bce7f3" stop-opacity=".85"/><stop offset=".5" stop-color="#3c667a"/><stop offset="1" stop-color="#243b4a"/></linearGradient>
+        <linearGradient id="primaryIcon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9fff9"/><stop offset=".5" stop-color="#4df3c3"/><stop offset="1" stop-color="#09acd5"/></linearGradient>
+        <symbol id="icon-play" viewBox="0 0 80 80"><path d="M23 7 Q21 6 21 10V70 Q21 74 25 72L72 43Q76 40 72 37Z"/></symbol>
+        <symbol id="icon-pause" viewBox="0 0 80 80"><rect x="17" y="8" width="17" height="64" rx="3"/><rect x="47" y="8" width="17" height="64" rx="3"/></symbol>
+        <symbol id="icon-next" viewBox="0 0 80 80"><path d="M13 10 Q11 9 11 12V68Q11 71 14 69L55 42Q58 40 55 38Z"/><rect x="65" y="10" width="8" height="60" rx="2"/></symbol>
+        <symbol id="icon-prev" viewBox="0 0 80 80"><path d="M67 10Q69 9 69 12V68Q69 71 66 69L25 42Q22 40 25 38Z"/><rect x="7" y="10" width="8" height="60" rx="2"/></symbol>
+      </defs></svg>
+      <div class="aurora" aria-hidden="true"><i class="ribbon"></i><i class="ribbon"></i><i class="ribbon"></i><i class="ribbon"></i><i class="ribbon"></i></div>
+      <header class="topbar">
+        <div class="brand"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%236ae6dc' d='M4,9a2,2 0,0 1,4,0v6a2,2 0,0 1,-4,0zM10,5a2,2 0,0 1,4,0v14a2,2 0,0 1,-4,0zM16,8a2,2 0,0 1,4,0v8a2,2 0,0 1,-4,0z'/%3E%3C/svg%3E">GONIC DRIVE</div>
+        <nav class="navigation" aria-label="主导航">
+          <button class="nav-button" data-panel="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18V5L19 3V16M10 7L19 5M10 18C10 19.66 8.43 21 6.5 21S3 19.66 3 18S4.57 15 6.5 15S10 16.34 10 18ZM19 16C19 17.66 17.43 19 15.5 19S12 17.66 12 16S13.57 13 15.5 13S19 14.34 19 16Z"/></svg>音乐库</button>
+          <button class="nav-button" data-panel="queue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6H21M8 12H21M8 18H21M3 6H3.1M3 12H3.1M3 18H3.1"/></svg>队列</button>
+          <button class="nav-button" data-panel="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3H14.5L15.2 5.6 17.3 6.8 20 6.1 22 9.7 20.1 11.6V14L22 15.9 20 19.4 17.3 18.7 15.2 19.9 14.5 22H9.5L8.8 19.9 6.7 18.7 4 19.4 2 15.9 3.9 14V11.6L2 9.7 4 6.1 6.7 6.8 8.8 5.6Z" transform="translate(1 0) scale(.92)"/><circle cx="12" cy="11.6" r="3"/></svg>设置</button>
+        </nav>
+      </header>
+      <section class="metadata" aria-label="当前曲目">
+        <p class="status" id="status">准备就绪 · 随时出发</p>
+        <h1 class="song-title" id="songTitle">沿途的风</h1>
+        <p class="song-artist" id="songArtist">随行音乐演示 / 公路电台</p>
+        <div class="timeline" aria-label="歌曲播放进度">
+          <span class="time" id="elapsed" aria-hidden="true">1:23</span>
+          <input type="range" class="seek" id="seek" min="0" max="238" value="83" aria-label="歌曲播放进度" aria-valuetext="1分23秒，共3分58秒">
+          <span class="time" id="duration" aria-hidden="true">3:58</span>
+        </div>
+      </section>
+      <section class="transport" aria-label="播放控制">
+        <button class="transport-button" id="previousButton" aria-label="上一曲">
+          <svg class="button-icon" viewBox="0 0 80 80" fill="url(#sideIcon)" stroke="#6ae6dc" stroke-opacity=".7" stroke-width=".8" aria-hidden="true"><use href="#icon-prev"/></svg>
+          <span class="transport-label">上一曲</span>
+        </button>
+        <button class="transport-button primary" id="playButton" aria-label="播放" aria-pressed="false">
+          <span class="disc" aria-hidden="true"></span>
+          <svg class="waveform" id="waveform" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="button-icon" viewBox="0 0 80 80" fill="url(#primaryIcon)" stroke="#d9fff9" stroke-opacity=".8" stroke-width=".8" aria-hidden="true"><use id="playIcon" href="#icon-play"/></svg>
+          <span class="transport-label" id="playLabel">播放</span>
+        </button>
+        <button class="transport-button" id="nextButton" aria-label="下一曲">
+          <svg class="button-icon" viewBox="0 0 80 80" fill="url(#sideIcon)" stroke="#6ae6dc" stroke-opacity=".7" stroke-width=".8" aria-hidden="true"><use href="#icon-next"/></svg>
+          <span class="transport-label">下一曲</span>
+        </button>
+      </section>
+      <div class="queue-count" id="queueCount" aria-label="第2首，共12首" aria-live="polite">2/12</div>
+      <dialog class="sheet" id="sheet" aria-labelledby="panelTitle">
+        <div class="panel">
+          <h2 id="panelTitle">播放队列</h2>
+          <button class="close-panel" id="closePanel" aria-label="关闭">×</button>
+          <p class="panel-note" id="panelNote"></p>
+          <div id="panelContent"></div>
+        </div>
+      </dialog>
+      <p class="sr-only" id="announcement" role="status"></p>
+    </div>
+  </section>
+  <footer class="review-note"><span><strong>可点击播放 / 上一曲 / 下一曲</strong>，也可拖动上方进度条。曲目为演示数据。</span><span id="sizeDescription">标准尺寸：侧键 200 · 播放键 232</span></footer>
+</main>
+<button class="focus-exit" id="exitFocus">退出专注预览 · Esc</button>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const tracks = [
+    ['晨光', '黎明地平线', 224], ['沿途的风', '公路电台', 238],
+    ['向海而行', '公路电台', 256], ['日落之前', '暮色旅程', 212],
+    ['夜行', '城市微光', 243], ['山间回声', '远方来信', 225],
+    ['流动的云', '黎明地平线', 231], ['下一站晴天', '公路电台', 249],
+    ['霓虹之外', '城市微光', 218], ['慢慢靠近', '远方来信', 262],
+    ['一路向前', '暮色旅程', 240], ['归途', '远方来信', 229]
+  ];
+  let index = 1, elapsed = 83, playing = false, hasPlayed = false, timer = null;
+  let panelReturnFocus = null;
+  const format = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  const spoken = seconds => Math.floor(seconds / 60) + '分' + seconds % 60 + '秒';
+  const fit = () => {
+    const scale = $('frame').clientWidth / 1365;
+    $('screen').style.setProperty('--scale', scale);
+  };
+  new ResizeObserver(fit).observe($('frame'));
+  fit();
+  function updateTime() {
+    const total = tracks[index][2];
+    $('elapsed').textContent = format(elapsed);
+    $('duration').textContent = format(total);
+    $('seek').max = total;
+    $('seek').value = elapsed;
+    $('seek').style.setProperty('--played', (elapsed / total * 100) + '%');
+    $('seek').setAttribute('aria-valuetext', spoken(elapsed) + '，共' + spoken(total));
+  }
+  function render() {
+    $('songTitle').textContent = tracks[index][0];
+    $('songArtist').textContent = '随行音乐演示 / ' + tracks[index][1];
+    $('queueCount').textContent = (index + 1) + '/12';
+    $('queueCount').setAttribute('aria-label', '第' + (index + 1) + '首，共12首');
+    $('status').textContent = playing ? '正在播放' : hasPlayed ? '已暂停' : '准备就绪 · 随时出发';
+    $('playLabel').textContent = playing ? '暂停' : '播放';
+    $('playButton').setAttribute('aria-label', playing ? '暂停' : '播放');
+    $('playButton').setAttribute('aria-pressed', String(playing));
+    $('playIcon').setAttribute('href', playing ? '#icon-pause' : '#icon-play');
+    updateTime();
+  }
+  function selectTrack(nextIndex) {
+    index = (nextIndex + tracks.length) % tracks.length;
+    elapsed = 0;
+    $('announcement').textContent = '已切换至' + tracks[index][0];
+    render();
+  }
+  function togglePlay() {
+    playing = !playing;
+    hasPlayed = true;
+    if (timer) clearInterval(timer);
+    timer = playing ? setInterval(() => {
+      elapsed++;
+      if (elapsed >= tracks[index][2]) selectTrack(index + 1);
+      else updateTime();
+    }, 1000) : null;
+    render();
+  }
+  $('playButton').addEventListener('click', togglePlay);
+  $('previousButton').addEventListener('click', () => selectTrack(index - 1));
+  $('nextButton').addEventListener('click', () => selectTrack(index + 1));
+  $('seek').addEventListener('input', event => { elapsed = Number(event.target.value); updateTime(); });
+  const sizes = {compact:[168,200,68,'紧凑'],standard:[200,232,76,'标准'],roomy:[224,256,84,'舒展']};
+  document.querySelectorAll('.size-option').forEach(button => {
+    button.addEventListener('click', () => {
+      const [side, primary, gap, label] = sizes[button.dataset.size];
+      $('screen').style.setProperty('--side', side + 'px');
+      $('screen').style.setProperty('--primary', primary + 'px');
+      $('screen').style.setProperty('--gap', gap + 'px');
+      document.querySelectorAll('.size-option').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      $('sizeDescription').textContent = label + '尺寸：侧键 ' + side + ' · 播放键 ' + primary;
+    });
+  });
+  function setFocusMode(value) {
+    document.body.classList.toggle('focus-mode', value);
+    fit();
+    if (value) $('exitFocus').focus({preventScroll:true});
+    else $('focusButton').focus({preventScroll:true});
+  }
+  $('focusButton').addEventListener('click', () => setFocusMode(true));
+  $('exitFocus').addEventListener('click', () => setFocusMode(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('sheet').open && document.body.classList.contains('focus-mode')) setFocusMode(false);
+  });
+  function closePanel() {
+    $('sheet').close();
+    if (panelReturnFocus) panelReturnFocus.focus({preventScroll:true});
+  }
+  $('closePanel').addEventListener('click', closePanel);
+  $('sheet').addEventListener('click', event => { if (event.target === $('sheet')) closePanel(); });
+  $('sheet').addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closePanel(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...$('sheet').querySelectorAll('button:not([disabled]),[href],input,[tabindex="0"]')];
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  document.querySelectorAll('[data-panel]').forEach(button => button.addEventListener('click', () => {
+    panelReturnFocus = button;
+    const kind = button.dataset.panel;
+    const title = kind === 'queue' ? '播放队列' : kind === 'library' ? '音乐库' : '连接设置';
+    $('panelTitle').textContent = title;
+    $('panelNote').textContent = kind === 'settings' ? '此处为首页视觉确认稿的设置入口示意。' : '演示队列 · 共12首，点击曲目可切换首页展示。';
+    $('panelContent').replaceChildren();
+    if (kind === 'settings') {
+      const info = document.createElement('div');
+      info.className = 'settings-preview';
+      info.textContent = '当前使用本地演示数据，无需连接音乐服务器。确认首页样式后，再应用到 Android 界面。';
+      $('panelContent').append(info);
+    } else {
+      const list = document.createElement('div');
+      list.className = 'track-list';
+      list.setAttribute('aria-label', title);
+      tracks.forEach((track, i) => {
+        const row = document.createElement('button');
+        row.className = 'track-row';
+        row.setAttribute('aria-current', String(i === index));
+        const number = document.createElement('span');
+        number.className = 'track-number'; number.textContent = String(i + 1).padStart(2, '0');
+        const name = document.createElement('span'); name.textContent = track[0];
+        const time = document.createElement('span'); time.textContent = format(track[2]);
+        row.append(number, name, time);
+        row.addEventListener('click', () => { selectTrack(i); closePanel(); });
+        list.append(row);
+      });
+      $('panelContent').append(list);
+    }
+    $('sheet').show();
+    $('closePanel').focus({preventScroll:true});
+  }));
+  const bars = document.createDocumentFragment();
+  for (let i = 0; i <= 60; i++) {
+    const bar = document.createElementNS('http://www.w3.org/2000/svg','path');
+    const x = i * 200 / 60;
+    const envelope = Math.exp(-Math.pow((Math.abs((i-30)/30)-.58)*4,2));
+    const amplitude = 2 + 18 * envelope * (.2 + .8 * Math.abs(Math.sin(i*1.73)*Math.cos(i*.31)));
+    bar.setAttribute('d', `M${x} ${24-amplitude}V${24+amplitude}`);
+    bars.append(bar);
+  }
+  $('waveform').append(bars);
+  render();
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>

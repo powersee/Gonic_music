@@ -96,13 +96,13 @@ if ($null -ne $playButton -and $playButton.GetAttribute('content-desc') -match '
     Wait-Id 'play_button' '播放' | Out-Null
 }
 
-# The cache page is reached through the existing connection settings entry.
+# The cache tab lives inside the shared settings screen.
 Tap (Wait-Id 'settings_button')
-Tap (Wait-Id 'cache_settings_button')
+Tap (Wait-Id 'settings_tab_cache')
 Wait-Id 'cache_audio_limit_button' | Out-Null
 Wait-Id 'cache_message' '缓存占用已更新' | Out-Null
 
-# Change the total audio limit, disable preloading, then recreate the page to check persistence.
+# Change the total audio limit, disable preloading, then reopen the screen to check persistence.
 $currentLimit = (Get-Id 'cache_audio_limit_button').GetAttribute('text')
 $targetLimit = if ($currentLimit -like '*1 GiB*') { '256 MiB' } else { '1 GiB' }
 Tap (Get-Id 'cache_audio_limit_button')
@@ -114,8 +114,9 @@ if ($currentPreload -ne '关闭') {
     Tap-Text '关闭'
     Wait-Id 'cache_preload_mode_button' '关闭' | Out-Null
 }
-Tap (Wait-Id 'cache_back_button')
-Tap (Wait-Id 'cache_settings_button')
+Tap (Wait-Id 'back_button')
+Tap (Wait-Id 'settings_button')
+Tap (Wait-Id 'settings_tab_cache')
 Wait-Id 'cache_audio_limit_button' $targetLimit | Out-Null
 Wait-Id 'cache_preload_mode_button' '关闭' | Out-Null
 Write-Output 'PASS: Cache settings are saved and persist after reopening the page'
@@ -158,7 +159,6 @@ Wait-Text '清理音频缓存？' | Out-Null
 Tap-Text '清理'
 Wait-Id 'cache_message' '已安排音频缓存清理' | Out-Null
 # A paused player may still hold the current cached stream; first verify its queue is untouched.
-Tap (Wait-Id 'cache_back_button')
 Tap (Wait-Id 'back_button')
 $titleAfter = (Wait-Id 'song_title' $titleBefore).GetAttribute('text')
 $footerAfter = (Wait-Id 'home_footer').GetAttribute('text')
@@ -169,10 +169,9 @@ Assert-True ($positionAfter.Success -and $positionAfter.Groups[1].Value -eq $ind
 # Send Android media Stop after the preservation assertions to release the active stream.
 Adb @('shell','input','keyevent','86')
 Tap (Wait-Id 'settings_button')
-Tap (Wait-Id 'cache_settings_button')
+Tap (Wait-Id 'settings_tab_cache')
 Wait-Id 'cache_message' '缓存占用已更新' | Out-Null
 $audioAfter = Wait-UsageZero 'cache_audio_size'
 Assert-True ((Is-ZeroUsage $audioAfter) -and -not (Is-ZeroUsage $audioBefore)) 'Audio cleanup reaches zero after the active stream is released'
-Tap (Wait-Id 'cache_back_button')
 Tap (Wait-Id 'back_button')
 Write-Output "Cache settings emulator smoke test: $script:checks checks passed."

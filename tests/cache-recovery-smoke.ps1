@@ -30,9 +30,12 @@ function Open-CacheSettings {
     for ($attempt=0; $attempt -lt 20; $attempt++) {
         Read-Ui
         if ($null -ne (Get-Id 'cache_audio_size')) { return }
-        $entry = Get-Id 'cache_settings_button'
-        if ($null -eq $entry) { $entry = Get-Id 'settings_button' }
+        $entry = Get-Id 'settings_button'
         if ($null -ne $entry) { Tap $entry }
+        else {
+            $tab = Get-Id 'settings_tab_cache'
+            if ($null -ne $tab) { Tap $tab }
+        }
         Start-Sleep -Milliseconds 250
     }
     throw 'Cache settings did not open.'

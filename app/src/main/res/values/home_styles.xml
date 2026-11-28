@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GonicDrive.Home" parent="Theme.GonicDrive">
+        <item name="android:windowBackground">@color/home_background</item>
+        <item name="android:navigationBarColor">@color/home_background</item>
+        <item name="android:statusBarColor">@color/home_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">@color/home_accent</item>
+        <item name="android:colorControlHighlight">@color/home_press_overlay</item>
+    </style>
+    <style name="HomeNavButton" parent="android:style/Widget.Material.Button.Borderless">
+        <item name="android:textColor">@color/home_text_secondary</item>
+        <item name="android:textSize">@dimen/home_nav_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">@dimen/home_nav_padding</item>
+        <item name="android:paddingEnd">@dimen/home_nav_padding</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@color/home_text_secondary</item>
+        <item name="android:background">@drawable/home_nav_background</item>
+    </style>
+</resources>

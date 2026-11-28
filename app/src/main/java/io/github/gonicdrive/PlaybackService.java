@@ -54,6 +54,7 @@ public final class PlaybackService extends MediaSessionService {
     private LibraryRepository libraryRepository;
     private AudioCache audioCache;
     private CacheSettings cacheSettings;
+    private PlaybackSettings playbackSettings;
     private ConnectivityManager connectivity;
     private String queueNamespace = "";
     private boolean preloadEnabled, networkCallbackRegistered;
@@ -69,6 +70,12 @@ public final class PlaybackService extends MediaSessionService {
                 try { audioCache.applyLimit(cacheSettings.audioLimitMiB()); }
                 catch (RuntimeException ignored) { /* Network playback remains available. */ }
             });
+        });
+    };
+    private final SharedPreferences.OnSharedPreferenceChangeListener playbackListener = (preferences, key) -> {
+        main.post(() -> {
+            if (destroyed || player == null) return;
+            player.setRepeatMode(playerRepeatMode(playbackSettings.repeatMode()));
         });
     };
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
@@ -93,6 +100,7 @@ public final class PlaybackService extends MediaSessionService {
         libraryRepository = LibraryRepository.get(this);
         audioCache = AudioCache.get(this);
         cacheSettings = new CacheSettings(this);
+        playbackSettings = new PlaybackSettings(this);
         connectivity = getSystemService(ConnectivityManager.class);
         player = new ExoPlayer.Builder(this)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(
@@ -100,8 +108,9 @@ public final class PlaybackService extends MediaSessionService {
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                         .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
                 .setHandleAudioBecomingNoisy(true).setWakeMode(C.WAKE_MODE_NETWORK).build();
-        player.setRepeatMode(Player.REPEAT_MODE_ALL);
+        player.setRepeatMode(playerRepeatMode(playbackSettings.repeatMode()));
         cacheSettings.register(cacheListener);
+        playbackSettings.register(playbackListener);
         disk.execute(() -> {
             try { audioCache.applyLimit(cacheSettings.audioLimitMiB()); }
             catch (RuntimeException ignored) { /* Cache failures must not prevent playback. */ }
@@ -169,6 +178,13 @@ public final class PlaybackService extends MediaSessionService {
     }
 
     @Override public MediaSession onGetSession(MediaSession.ControllerInfo info) { return session; }
+
+    /** Maps the saved playback mode onto the live player; the default still loops the queue. */
+    private static int playerRepeatMode(int mode) {
+        if (mode == PlaybackSettings.MODE_SEQUENTIAL) return Player.REPEAT_MODE_OFF;
+        if (mode == PlaybackSettings.MODE_SINGLE_LOOP) return Player.REPEAT_MODE_ONE;
+        return Player.REPEAT_MODE_ALL;
+    }
 
     /** Native playlist preloading follows repeat/shuffle order and yields to normal player loading. */
     private void updatePreloading() {
@@ -479,6 +495,7 @@ public final class PlaybackService extends MediaSessionService {
         destroyed = true;
         generation++;
         if (cacheSettings != null) cacheSettings.unregister(cacheListener);
+        if (playbackSettings != null) playbackSettings.unregister(playbackListener);
         if (networkCallbackRegistered && connectivity != null) connectivity.unregisterNetworkCallback(networkCallback);
         main.removeCallbacksAndMessages(null);
         worker.shutdownNow();

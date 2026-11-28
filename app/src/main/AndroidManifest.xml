@@ -9,11 +9,11 @@
         android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.GonicDrive" android:supportsRtl="true"
         android:usesCleartextTraffic="true">
-        <activity android:name=".CacheSettingsActivity" android:screenOrientation="sensorLandscape" android:exported="false" />
         <activity android:name=".LibraryActivity" android:screenOrientation="sensorLandscape" android:exported="false" />
         <activity android:name=".SettingsActivity" android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustResize" android:exported="false" />
-        <activity android:name=".MainActivity" android:screenOrientation="sensorLandscape" android:exported="true">
+        <activity android:name=".MainActivity" android:screenOrientation="sensorLandscape" android:exported="true"
+            android:theme="@style/Theme.GonicDrive.Home">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

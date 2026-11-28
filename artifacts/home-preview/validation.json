@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": [
+    "Initial count is 2/12; one timeline; embedded logo loads",
+    "All three size variants use three true circles",
+    "Play/pause, next/previous, count update, and seeking work",
+    "Navigation panels, Escape/focus restore, track selection, and queue wrap work",
+    "Viewport 1920x1080: no overflow, circles and count fit, targets >=44px",
+    "Viewport 1365x768: no overflow, circles and count fit, targets >=44px",
+    "Viewport 1024x600: no overflow, circles and count fit, targets >=44px",
+    "Viewport 800x480: no overflow, circles and count fit, targets >=44px",
+    "Viewport 390x844: no overflow, circles and count fit, targets >=44px",
+    "Focus preview and Escape exit work",
+    "Reduced motion is supported"
+  ],
+  "consoleErrors": [],
+  "html": "C:\\Users\\Administrator\\Documents\\Backup\\Android\\car-music\\artifacts\\home-preview\\index.html"
+}

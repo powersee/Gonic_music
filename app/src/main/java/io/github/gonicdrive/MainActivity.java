@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.WindowManager;
 import android.widget.TextView;
+import android.widget.ProgressBar;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.Player;
@@ -23,7 +24,8 @@ public final class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private MediaController controller;
     private ListenableFuture<MediaController> connecting;
-    private TextView title, artist, status, footer;
+    private TextView title, artist, status, footer, elapsedTime, durationTime;
+    private ProgressBar songProgress;
     private TransportButton previous, play, next;
     private boolean reloadWhenReady;
     private final Player.Listener playerListener = new Player.Listener() {
@@ -37,11 +39,15 @@ public final class MainActivity extends Activity {
         super.onCreate(savedState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_main);
-        UiWindow.fit(this, findViewById(R.id.home_root));
+        findViewById(R.id.home_root).setBackground(new HomeBackdropDrawable(this));
+        UiWindow.fit(this, findViewById(R.id.home_root), false);
         title = findViewById(R.id.song_title);
         artist = findViewById(R.id.song_artist);
         status = findViewById(R.id.status);
         footer = findViewById(R.id.home_footer);
+        elapsedTime = findViewById(R.id.elapsed_time);
+        durationTime = findViewById(R.id.duration_time);
+        songProgress = findViewById(R.id.song_progress);
         previous = findViewById(R.id.previous_button);
         play = findViewById(R.id.play_button);
         next = findViewById(R.id.next_button);
@@ -88,7 +94,7 @@ public final class MainActivity extends Activity {
                 render();
             } catch (Exception ignored) {
                 status.setText("播放器连接失败，请点击播放重试");
-                status.setTextColor(getColor(R.color.error));
+                status.setTextColor(getColor(R.color.home_error));
                 connecting = null;
             }
         }, getMainExecutor());
@@ -133,24 +139,41 @@ public final class MainActivity extends Activity {
         next.setEnabled(hasSong && !extras.getBoolean(PlaybackService.BUSY));
         play.setPlaybackState(playing, busy);
         String message = extras.getString(PlaybackService.STATUS, "");
-        status.setTextColor(getColor(extras.getBoolean(PlaybackService.ERROR) ? R.color.error : R.color.accent));
+        status.setTextColor(getColor(extras.getBoolean(PlaybackService.ERROR) ? R.color.home_error : R.color.home_accent));
         if (hasSong) {
             MediaMetadata metadata = controller.getMediaMetadata();
-            title.setText(empty(metadata.title) ? "未命名歌曲" : metadata.title);
+            setTextIfChanged(title, empty(metadata.title) ? "未命名歌曲" : metadata.title);
             String artistName = empty(metadata.artist) ? "未知歌手" : metadata.artist.toString();
-            artist.setText(empty(metadata.albumTitle) ? artistName : artistName + "  /  " + metadata.albumTitle);
-            status.setText(!message.isEmpty() ? message : busy ? "正在缓冲…" : playing ? "正在播放" : "准备好了 · 随时出发");
+            setTextIfChanged(artist, empty(metadata.albumTitle) ? artistName : artistName + "  /  " + metadata.albumTitle);
+            setTextIfChanged(status, !message.isEmpty() ? message : busy ? "正在缓冲…" : playing ? "正在播放" : "准备好了 · 随时出发");
             long duration = controller.getDuration();
             if ((duration == C.TIME_UNSET || duration <= 0) && metadata.extras != null)
                 duration = metadata.extras.getLong("duration_seconds", 0) * 1000;
-            footer.setText(formatTime(controller.getCurrentPosition()) + "  /  " + formatTime(duration)
-                    + "     ·     " + (controller.getCurrentMediaItemIndex() + 1) + " / " + controller.getMediaItemCount());
+            long position = Math.max(0, controller.getCurrentPosition());
+            renderProgress(position, duration);
+            setTextIfChanged(footer, (controller.getCurrentMediaItemIndex() + 1) + "/" + controller.getMediaItemCount());
         } else {
-            title.setText(R.string.welcome);
-            artist.setText(new ConfigStore(this).hasConfiguration() ? "音乐库准备好后，点击播放开始" : getString(R.string.setup_hint));
-            status.setText(!message.isEmpty() ? message : new ConfigStore(this).hasConfiguration() ? "正在连接播放器…" : getString(R.string.not_connected));
-            footer.setText(R.string.home_footer);
+            setTextIfChanged(title, R.string.welcome);
+            setTextIfChanged(artist, new ConfigStore(this).hasConfiguration() ? "音乐库准备好后，点击播放开始" : getString(R.string.setup_hint));
+            setTextIfChanged(status, !message.isEmpty() ? message : new ConfigStore(this).hasConfiguration() ? "正在连接播放器…" : getString(R.string.not_connected));
+            setTextIfChanged(footer, R.string.home_footer);
+            renderProgress(0, C.TIME_UNSET);
         }
+    }
+
+    private void renderProgress(long position, long duration) {
+        setTextIfChanged(elapsedTime, formatTime(position));
+        setTextIfChanged(durationTime, formatTime(duration));
+        int progress = duration > 0 ? (int) (Math.min(1d, (double) position / duration) * 1000) : 0;
+        if (songProgress.getProgress() != progress) songProgress.setProgress(progress);
+    }
+
+    private static void setTextIfChanged(TextView view, CharSequence text) {
+        if (!android.text.TextUtils.equals(view.getText(), text)) view.setText(text);
+    }
+
+    private static void setTextIfChanged(TextView view, int resource) {
+        setTextIfChanged(view, view.getResources().getText(resource));
     }
 
     private static boolean empty(CharSequence value) { return value == null || value.length() == 0; }

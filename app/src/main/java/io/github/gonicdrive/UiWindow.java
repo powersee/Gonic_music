@@ -13,13 +13,16 @@ import androidx.core.view.WindowInsetsControllerCompat;
 final class UiWindow {
     private UiWindow() { }
     static void fit(Activity activity, View root) {
+        boolean lightTheme = (activity.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
+        fit(activity, root, lightTheme);
+    }
+    static void fit(Activity activity, View root, boolean lightTheme) {
         WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), false);
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
                 activity.getWindow(), activity.getWindow().getDecorView());
         controller.hide(WindowInsetsCompat.Type.statusBars());
         controller.show(WindowInsetsCompat.Type.navigationBars());
-        boolean lightTheme = (activity.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
         controller.setAppearanceLightNavigationBars(lightTheme);
         controller.setAppearanceLightStatusBars(lightTheme);
         int left = root.getPaddingLeft(), top = root.getPaddingTop();

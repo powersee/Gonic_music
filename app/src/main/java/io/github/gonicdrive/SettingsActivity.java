@@ -2,13 +2,18 @@ package io.github.gonicdrive;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.text.format.Formatter;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import io.github.gonicdrive.api.GonicClient;
 import io.github.gonicdrive.api.ServerConfig;
@@ -18,23 +23,49 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/** One settings screen with connection, cache and playback tabs. */
 public final class SettingsActivity extends Activity {
+    private static final int TAB_CONNECTION = 0, TAB_CACHE = 1, TAB_PLAYBACK = 2;
+    private static final int[] AUDIO_LIMIT_VALUES = {0, 256, 512, 1024};
+    private static final int[] PRELOAD_MODE_VALUES = {
+            CacheSettings.PRELOAD_OFF,
+            CacheSettings.PRELOAD_UNMETERED,
+            CacheSettings.PRELOAD_ALWAYS
+    };
+    private static final int[] PLAYBACK_MODE_VALUES = {
+            PlaybackSettings.MODE_LIST_LOOP,
+            PlaybackSettings.MODE_SEQUENTIAL,
+            PlaybackSettings.MODE_SINGLE_LOOP
+    };
+
     private final ExecutorService network = Executors.newSingleThreadExecutor();
+    private final ExecutorService disk = Executors.newSingleThreadExecutor();
     private ConfigStore store;
+    private CacheSettings cacheSettings;
+    private PlaybackSettings playbackSettings;
     private EditText name, url, username, password;
     private TextView message, serverStatus;
     private Button save, serverButton, addButton, deleteButton;
+    private Button tabConnection, tabCache, tabPlayback;
+    private ScrollView connectionScroll, cacheScroll, playbackScroll;
+    private Button audioLimitButton, preloadModeButton, playbackModeButton;
+    private Button clearLibraryButton, clearAudioButton, refreshButton;
+    private TextView librarySize, audioSize, cacheMessage, playbackMessage;
+    private ProgressBar cacheProgress;
     private List<ConfigStore.Profile> profiles = new ArrayList<>();
     // Preserve the saved source when editing connections created by earlier versions.
     private ConfigStore.Source selected = new ConfigStore.Source("", "");
     private String editingId = "", activeId = "", sourceOwner = "";
-    private boolean busy, destroyed, filling, dirty;
+    private int tab = TAB_CONNECTION;
+    private boolean busy, cacheBusy, destroyed, filling, dirty;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_settings);
         UiWindow.fit(this, findViewById(R.id.settings_root));
         store = new ConfigStore(this);
+        cacheSettings = new CacheSettings(this);
+        playbackSettings = new PlaybackSettings(this);
         name = findViewById(R.id.server_name);
         url = findViewById(R.id.server_url);
         username = findViewById(R.id.username);
@@ -45,24 +76,64 @@ public final class SettingsActivity extends Activity {
         addButton = findViewById(R.id.add_server_button);
         deleteButton = findViewById(R.id.delete_server_button);
         save = findViewById(R.id.save_button);
+        tabConnection = findViewById(R.id.settings_tab_connection);
+        tabCache = findViewById(R.id.settings_tab_cache);
+        tabPlayback = findViewById(R.id.settings_tab_playback);
+        connectionScroll = findViewById(R.id.settings_scroll);
+        cacheScroll = findViewById(R.id.settings_cache_scroll);
+        playbackScroll = findViewById(R.id.settings_playback_scroll);
+        audioLimitButton = findViewById(R.id.cache_audio_limit_button);
+        preloadModeButton = findViewById(R.id.cache_preload_mode_button);
+        playbackModeButton = findViewById(R.id.playback_mode_button);
+        clearLibraryButton = findViewById(R.id.cache_clear_library_button);
+        clearAudioButton = findViewById(R.id.cache_clear_audio_button);
+        refreshButton = findViewById(R.id.cache_refresh_button);
+        librarySize = findViewById(R.id.cache_library_size);
+        audioSize = findViewById(R.id.cache_audio_size);
+        cacheMessage = findViewById(R.id.cache_message);
+        playbackMessage = findViewById(R.id.playback_message);
+        cacheProgress = findViewById(R.id.cache_progress);
+
         findViewById(R.id.back_button).setOnClickListener(view -> onBackPressed());
-        findViewById(R.id.cache_settings_button).setOnClickListener(view ->
-                startActivity(new android.content.Intent(this, CacheSettingsActivity.class)));
+        tabConnection.setOnClickListener(view -> selectTab(TAB_CONNECTION));
+        tabCache.setOnClickListener(view -> selectTab(TAB_CACHE));
+        tabPlayback.setOnClickListener(view -> selectTab(TAB_PLAYBACK));
         save.setOnClickListener(view -> saveConnection());
         serverButton.setOnClickListener(view -> chooseServer());
         addButton.setOnClickListener(view -> discardThen(() -> openProfile("")));
         deleteButton.setOnClickListener(view -> deleteServer());
+        audioLimitButton.setOnClickListener(view -> chooseAudioLimit());
+        preloadModeButton.setOnClickListener(view -> choosePreloadMode());
+        playbackModeButton.setOnClickListener(view -> choosePlaybackMode());
+        clearLibraryButton.setOnClickListener(view -> confirmClear(true));
+        clearAudioButton.setOnClickListener(view -> confirmClear(false));
+        refreshButton.setOnClickListener(view -> refreshCacheSizes());
+
         try {
             refreshProfiles();
             String initial = state == null ? activeId : state.getString("editing_id", "");
             if (state == null && initial.isEmpty() && !profiles.isEmpty()) initial = profiles.get(0).id;
             openProfile(initial);
         } catch (GeneralSecurityException e) {
-            showMessage("无法读取已保存的服务器，请重新打开连接设置后重试", true);
+            showMessage("无法读取已保存的服务器，请重新打开设置后重试", true);
         }
         if (state != null) {
             selected = new ConfigStore.Source(state.getString("source_id", ""), state.getString("source_name", ""));
             sourceOwner = state.getString("source_owner", "");
+        }
+        try {
+            renderAudioLimit(cacheSettings.audioLimitMiB());
+            renderPreloadMode(cacheSettings.preloadMode());
+        } catch (RuntimeException error) {
+            renderAudioLimit(512);
+            renderPreloadMode(CacheSettings.PRELOAD_UNMETERED);
+            showCacheMessage(R.string.cache_settings_read_error, true);
+        }
+        try {
+            renderPlaybackMode(playbackSettings.repeatMode());
+        } catch (RuntimeException error) {
+            renderPlaybackMode(PlaybackSettings.MODE_LIST_LOOP);
+            showPlaybackMessage(R.string.playback_settings_read_error, true);
         }
         TextWatcher changes = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -75,7 +146,31 @@ public final class SettingsActivity extends Activity {
         url.addTextChangedListener(changes);
         username.addTextChangedListener(changes);
         password.addTextChangedListener(changes);
+        selectTab(state == null ? TAB_CONNECTION : state.getInt("tab", TAB_CONNECTION));
     }
+
+    // ---- tabs -----------------------------------------------------------------
+
+    private void selectTab(int value) {
+        if (value != TAB_CONNECTION && value != TAB_CACHE && value != TAB_PLAYBACK) value = TAB_CONNECTION;
+        tab = value;
+        if (tab != TAB_CONNECTION) hideKeyboard();
+        connectionScroll.setVisibility(tab == TAB_CONNECTION ? View.VISIBLE : View.GONE);
+        cacheScroll.setVisibility(tab == TAB_CACHE ? View.VISIBLE : View.GONE);
+        playbackScroll.setVisibility(tab == TAB_PLAYBACK ? View.VISIBLE : View.GONE);
+        styleTab(tabConnection, tab == TAB_CONNECTION);
+        styleTab(tabCache, tab == TAB_CACHE);
+        styleTab(tabPlayback, tab == TAB_PLAYBACK);
+        if (tab == TAB_CACHE && !cacheBusy) refreshCacheSizes();
+    }
+
+    private void styleTab(Button button, boolean active) {
+        button.setSelected(active);
+        button.setTextColor(getColor(active ? R.color.on_accent : R.color.text_primary));
+        button.setBackgroundTintList(ColorStateList.valueOf(getColor(active ? R.color.accent : R.color.surface)));
+    }
+
+    // ---- connection -------------------------------------------------------------
 
     private void refreshProfiles() throws GeneralSecurityException {
         profiles = store.profiles();
@@ -126,7 +221,7 @@ public final class SettingsActivity extends Activity {
         filling = false;
         dirty = false;
         refreshServerLabels();
-        findViewById(R.id.settings_scroll).scrollTo(0, 0);
+        connectionScroll.scrollTo(0, 0);
     }
 
     private void chooseServer() {
@@ -197,6 +292,13 @@ public final class SettingsActivity extends Activity {
                 }).setNegativeButton(R.string.cancel, null).show();
     }
 
+    /** A bare host or LAN address is assumed to be plain HTTP; full URLs keep their scheme. */
+    static String address(String raw) {
+        String value = raw == null ? "" : raw.trim();
+        if (value.isEmpty() || value.contains("://")) return value;
+        return "http://" + value;
+    }
+
     private ServerConfig readForm(boolean report) {
         if (url.getText().toString().trim().isEmpty()) {
             if (report) { url.setError("请填写服务器地址"); url.requestFocus(); }
@@ -210,7 +312,7 @@ public final class SettingsActivity extends Activity {
             if (report) { password.setError("请填写密码"); password.requestFocus(); }
             return null;
         }
-        try { return new ServerConfig(url.getText().toString(), username.getText().toString(), password.getText().toString()); }
+        try { return new ServerConfig(address(url.getText().toString()), username.getText().toString(), password.getText().toString()); }
         catch (IllegalArgumentException e) {
             if (report) { url.setError(e.getMessage()); url.requestFocus(); }
             return null;
@@ -274,6 +376,210 @@ public final class SettingsActivity extends Activity {
         return error instanceof java.io.IOException && error.getMessage() != null
                 ? error.getMessage() : "连接失败，请检查网络、地址和账号后重试";
     }
+
+    // ---- cache ------------------------------------------------------------------
+
+    private void chooseAudioLimit() {
+        if (cacheBusy || gone()) return;
+        int current = cacheSettings.audioLimitMiB();
+        int checked = indexOf(AUDIO_LIMIT_VALUES, current);
+        String[] options = getResources().getStringArray(R.array.cache_audio_limit_options);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.cache_audio_limit_label)
+                .setSingleChoiceItems(options, checked, (dialog, which) -> {
+                    int value = AUDIO_LIMIT_VALUES[which];
+                    try {
+                        cacheSettings.setAudioLimitMiB(value);
+                        renderAudioLimit(value);
+                        showCacheMessage(R.string.cache_settings_saved, false);
+                    } catch (RuntimeException error) {
+                        showCacheMessage(R.string.cache_settings_save_error, true);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void choosePreloadMode() {
+        if (cacheBusy || gone()) return;
+        int checked = indexOf(PRELOAD_MODE_VALUES, cacheSettings.preloadMode());
+        String[] options = getResources().getStringArray(R.array.cache_preload_mode_options);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.cache_preload_mode_label)
+                .setSingleChoiceItems(options, checked, (dialog, which) -> {
+                    int value = PRELOAD_MODE_VALUES[which];
+                    try {
+                        cacheSettings.setPreloadMode(value);
+                        renderPreloadMode(value);
+                        showCacheMessage(R.string.cache_settings_saved, false);
+                    } catch (RuntimeException error) {
+                        showCacheMessage(R.string.cache_settings_save_error, true);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void confirmClear(boolean library) {
+        if (cacheBusy || gone()) return;
+        new AlertDialog.Builder(this)
+                .setTitle(library ? R.string.cache_clear_library_title : R.string.cache_clear_audio_title)
+                .setMessage(library ? R.string.cache_clear_library_message : R.string.cache_clear_audio_message)
+                .setPositiveButton(R.string.cache_clear, (dialog, which) -> clearCache(library))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void clearCache(boolean library) {
+        if (cacheBusy || gone()) return;
+        setCacheBusy(true, getString(library ? R.string.cache_clearing_library : R.string.cache_clearing_audio), false);
+        Context appContext = getApplicationContext();
+        disk.execute(() -> {
+            boolean clearFailed = false;
+            try {
+                if (library) LibraryRepository.get(appContext).clear();
+                else AudioCache.get(appContext).clear();
+            } catch (Exception error) {
+                clearFailed = true;
+            }
+            CacheSizes sizes = collectCacheSizes(appContext);
+            boolean failed = clearFailed;
+            runOnUiThread(() -> {
+                if (gone()) return;
+                renderCacheSizes(sizes);
+                if (failed) {
+                    setCacheBusy(false, getString(R.string.cache_clear_error), true);
+                } else if (sizes.hasFailure()) {
+                    setCacheBusy(false, getString(R.string.cache_cleared_size_error), true);
+                } else {
+                    setCacheBusy(false, getString(library ? R.string.cache_library_cleared : R.string.cache_audio_cleared), false);
+                }
+            });
+        });
+    }
+
+    private void refreshCacheSizes() {
+        if (cacheBusy || gone()) return;
+        setCacheBusy(true, getString(R.string.cache_scanning), false);
+        librarySize.setText(R.string.cache_usage_loading);
+        audioSize.setText(R.string.cache_usage_loading);
+        Context appContext = getApplicationContext();
+        disk.execute(() -> {
+            CacheSizes sizes = collectCacheSizes(appContext);
+            runOnUiThread(() -> {
+                if (gone()) return;
+                renderCacheSizes(sizes);
+                if (sizes.hasFailure()) {
+                    setCacheBusy(false, getString(R.string.cache_size_error), true);
+                } else {
+                    setCacheBusy(false, getString(R.string.cache_scan_complete), false);
+                }
+            });
+        });
+    }
+
+    private static CacheSizes collectCacheSizes(Context context) {
+        long libraryBytes = 0L;
+        long audioBytes = 0L;
+        boolean libraryFailed = false;
+        boolean audioFailed = false;
+        try {
+            libraryBytes = LibraryRepository.get(context).sizeBytes();
+        } catch (Exception error) {
+            libraryFailed = true;
+        }
+        try {
+            audioBytes = AudioCache.get(context).sizeBytes();
+        } catch (Exception error) {
+            audioFailed = true;
+        }
+        return new CacheSizes(libraryBytes, audioBytes, libraryFailed, audioFailed);
+    }
+
+    private void renderCacheSizes(CacheSizes sizes) {
+        librarySize.setText(sizes.libraryFailed
+                ? getString(R.string.cache_usage_unavailable)
+                : getString(R.string.cache_usage_value, Formatter.formatFileSize(this, Math.max(0L, sizes.libraryBytes))));
+        audioSize.setText(sizes.audioFailed
+                ? getString(R.string.cache_usage_unavailable)
+                : getString(R.string.cache_usage_value, Formatter.formatFileSize(this, Math.max(0L, sizes.audioBytes))));
+    }
+
+    private void renderAudioLimit(int value) {
+        int index = indexOf(AUDIO_LIMIT_VALUES, value);
+        if (index < 0) index = 2;
+        audioLimitButton.setText(getResources().getStringArray(R.array.cache_audio_limit_options)[index]);
+    }
+
+    private void renderPreloadMode(int value) {
+        int index = indexOf(PRELOAD_MODE_VALUES, value);
+        if (index < 0) index = 1;
+        preloadModeButton.setText(getResources().getStringArray(R.array.cache_preload_mode_options)[index]);
+    }
+
+    private void setCacheBusy(boolean busy, String text, boolean error) {
+        cacheBusy = busy;
+        audioLimitButton.setEnabled(!busy);
+        preloadModeButton.setEnabled(!busy);
+        clearLibraryButton.setEnabled(!busy);
+        clearAudioButton.setEnabled(!busy);
+        refreshButton.setEnabled(!busy);
+        cacheProgress.setVisibility(busy ? View.VISIBLE : View.GONE);
+        showCacheMessage(text, error);
+    }
+
+    private void showCacheMessage(int resourceId, boolean error) {
+        showCacheMessage(getString(resourceId), error);
+    }
+
+    private void showCacheMessage(String text, boolean error) {
+        cacheMessage.setText(text);
+        cacheMessage.setTextColor(getColor(error ? R.color.error : R.color.text_secondary));
+    }
+
+    // ---- playback ---------------------------------------------------------------
+
+    private void choosePlaybackMode() {
+        if (gone()) return;
+        int checked = indexOf(PLAYBACK_MODE_VALUES, playbackSettings.repeatMode());
+        String[] options = getResources().getStringArray(R.array.playback_mode_options);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.playback_mode_label)
+                .setSingleChoiceItems(options, checked, (dialog, which) -> {
+                    int value = PLAYBACK_MODE_VALUES[which];
+                    try {
+                        playbackSettings.setRepeatMode(value);
+                        renderPlaybackMode(value);
+                        showPlaybackMessage(R.string.playback_mode_saved, false);
+                    } catch (RuntimeException error) {
+                        showPlaybackMessage(R.string.playback_settings_save_error, true);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void renderPlaybackMode(int value) {
+        int index = indexOf(PLAYBACK_MODE_VALUES, value);
+        if (index < 0) index = 0;
+        playbackModeButton.setText(getResources().getStringArray(R.array.playback_mode_options)[index]);
+    }
+
+    private void showPlaybackMessage(int resourceId, boolean error) {
+        playbackMessage.setText(resourceId);
+        playbackMessage.setTextColor(getColor(error ? R.color.error : R.color.text_secondary));
+    }
+
+    private static int indexOf(int[] values, int value) {
+        for (int index = 0; index < values.length; index++) {
+            if (values[index] == value) return index;
+        }
+        return -1;
+    }
+
     @Override public void onBackPressed() {
         // Leaving during a request cancels its pending save; the callback also checks isFinishing().
         if (busy) { finish(); return; }
@@ -285,6 +591,7 @@ public final class SettingsActivity extends Activity {
         state.putString("source_name", selected.name);
         state.putString("source_owner", sourceOwner);
         state.putBoolean("dirty", dirty);
+        state.putInt("tab", tab);
         super.onSaveInstanceState(state);
     }
     @Override protected void onRestoreInstanceState(Bundle state) {
@@ -296,6 +603,25 @@ public final class SettingsActivity extends Activity {
     @Override protected void onDestroy() {
         destroyed = true;
         network.shutdownNow();
+        disk.shutdownNow();
         super.onDestroy();
+    }
+
+    private static final class CacheSizes {
+        final long libraryBytes;
+        final long audioBytes;
+        final boolean libraryFailed;
+        final boolean audioFailed;
+
+        CacheSizes(long libraryBytes, long audioBytes, boolean libraryFailed, boolean audioFailed) {
+            this.libraryBytes = libraryBytes;
+            this.audioBytes = audioBytes;
+            this.libraryFailed = libraryFailed;
+            this.audioFailed = audioFailed;
+        }
+
+        boolean hasFailure() {
+            return libraryFailed || audioFailed;
+        }
     }
 }

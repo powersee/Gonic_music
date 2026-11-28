@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-27",
+  "design": "Approved standard: circular 200/232/200 proportions, count-only footer",
+  "build": {"assembleDebug": "passed", "lintDebug": "passed", "lintErrors": 0, "lintWarnings": 36},
+  "visual": {"status": "passed", "device": "emulator-5580", "resolution": "1920x1080", "screenshot": "home-initial.png", "observations": ["Three circular controls; primary slightly larger", "Only the upper playback timeline remains", "Footer displays numeric queue position (1/2)"]},
+  "automatedInteractionAndCompactLayout": {"status": "incomplete", "reason": "Host emulator repeatedly terminated with exit code 1, including with Vulkan disabled; adb disconnected before assertions completed", "queueAndDisplayRestoreCompleted": false},
+  "physicalDeviceUsed": false
+}
