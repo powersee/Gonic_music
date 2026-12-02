@@ -1,25 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The player keeps its night-driving palette in either system theme. -->
-    <color name="home_background">#0C1623</color>
-    <color name="home_aurora_cyan">#22D9E0</color>
-    <color name="home_aurora_green">#35E8AC</color>
-    <color name="home_aurora_violet">#8053CE</color>
-    <color name="home_text_primary">#EFFBFF</color>
-    <color name="home_text_secondary">#BFCDD9</color>
-    <color name="home_accent">#6AE6DC</color>
-    <color name="home_error">#FFB4AB</color>
-    <color name="home_divider">#263747</color>
-    <color name="home_track">#304455</color>
-    <color name="home_card_top">#D92A3D4E</color>
-    <color name="home_card_bottom">#ED1A2633</color>
-    <color name="home_card_border">#8EB5CBDF</color>
-    <color name="home_card_highlight">#3679D6E4</color>
-    <color name="home_on_primary">#073A40</color>
-    <color name="home_icon_highlight">#D9FFF9</color>
-    <color name="home_icon_mid">#4DF3C3</color>
-    <color name="home_icon_bottom">#09ACD5</color>
-    <color name="home_icon_shadow">#60305762</color>
-    <color name="home_nav_surface">#253545</color>
+    <color name="home_background">@color/background</color>
+    <color name="home_aurora_cyan">#83E4EA</color>
+    <color name="home_aurora_green">#A3F3D9</color>
+    <color name="home_text_primary">@color/text_primary</color>
+    <color name="home_text_secondary">@color/text_secondary</color>
+    <color name="home_accent">@color/accent</color>
+    <color name="home_error">@color/error</color>
+    <color name="home_track">#49657A84</color>
+    <color name="home_nav_surface">#18253545</color>
     <color name="home_press_overlay">#18FFFFFF</color>
 </resources>

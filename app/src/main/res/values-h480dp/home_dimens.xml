@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Roomier landscape windows retain the original spacing and hierarchy. -->
+    <dimen name="home_gutter">20dp</dimen>
+    <dimen name="home_vertical_gutter">12dp</dimen>
+    <dimen name="home_header_height">64dp</dimen>
+    <dimen name="home_header_padding">8dp</dimen>
+    <dimen name="home_panel_gap">16dp</dimen>
+    <dimen name="home_panel_padding">20dp</dimen>
+    <dimen name="home_title_text">28sp</dimen>
+    <dimen name="home_title_gap">12dp</dimen>
+    <dimen name="home_artist_text">16sp</dimen>
+    <dimen name="home_status_text">13sp</dimen>
+    <dimen name="home_status_height">32dp</dimen>
+    <dimen name="home_status_padding">6dp</dimen>
+    <dimen name="home_metadata_gap">4dp</dimen>
+    <dimen name="home_timeline_height">32dp</dimen>
+    <dimen name="home_timeline_gap">8dp</dimen>
+    <dimen name="home_transport_gap">12dp</dimen>
+    <dimen name="home_transport_max_side">120dp</dimen>
+    <dimen name="home_footer_gap">12dp</dimen>
+    <dimen name="home_footer_height">32dp</dimen>
+    <dimen name="home_footer_padding">6dp</dimen>
+    <dimen name="home_footer_text">14sp</dimen>
+    <integer name="home_title_lines">2</integer>
+
+    <dimen name="screen_gutter">20dp</dimen>
+    <dimen name="screen_vertical_gutter">12dp</dimen>
+    <dimen name="screen_section_gap">12dp</dimen>
+    <dimen name="screen_header_height">56dp</dimen>
+    <dimen name="screen_header_padding">4dp</dimen>
+    <dimen name="screen_sidebar_width">144dp</dimen>
+    <dimen name="screen_content_padding">16dp</dimen>
+    <dimen name="library_content_padding">12dp</dimen>
+    <dimen name="settings_card_padding">16dp</dimen>
+</resources>

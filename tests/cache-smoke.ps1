@@ -13,9 +13,9 @@ function Adb([string[]]$Arguments) {
     $result = & $AdbPath -s $Device @Arguments 2>&1
     if ($LASTEXITCODE -ne 0) { throw "adb failed: $result" }
 }
+. (Join-Path $PSScriptRoot 'ui-snapshot.ps1')
 function Read-Ui {
-    Adb @('shell','uiautomator','dump','/sdcard/cache-smoke.xml')
-    Adb @('pull','/sdcard/cache-smoke.xml',$uiFile)
+    Save-UiSnapshot $AdbPath $Device $uiFile
     $script:tree = (Select-Xml -LiteralPath $uiFile -XPath '/hierarchy').Node
 }
 function Get-Id([string]$Id) { $script:tree.SelectSingleNode("//node[@resource-id='io.github.gonicdrive:id/$Id']") }
@@ -33,7 +33,7 @@ function Wait-ActiveQueue {
         Read-Ui
         $titleNode = Get-Id 'song_title'
         $footerNode = Get-Id 'home_footer'
-        if ($null -ne $titleNode -and $null -ne $footerNode -and $titleNode.GetAttribute('text') -ne '让音乐，随你出发' -and [regex]::IsMatch($footerNode.GetAttribute('text'), '·\s*\d+\s*/\s*\d+')) {
+        if ($null -ne $titleNode -and $null -ne $footerNode -and $titleNode.GetAttribute('text') -ne '让音乐，随你出发' -and [regex]::IsMatch($footerNode.GetAttribute('text'), '\d+\s*/\s*\d+')) {
             return @($titleNode, $footerNode)
         }
         Start-Sleep -Milliseconds 250
@@ -86,7 +86,7 @@ Adb @('shell','am','start','-n','io.github.gonicdrive/.MainActivity')
 $activeNodes = Wait-ActiveQueue
 $titleBefore = $activeNodes[0].GetAttribute('text')
 $footerBefore = $activeNodes[1].GetAttribute('text')
-$positionMatch = [regex]::Match($footerBefore, '·\s*(\d+)\s*/\s*(\d+)')
+$positionMatch = [regex]::Match($footerBefore, '(\d+)\s*/\s*(\d+)')
 if (-not $positionMatch.Success) { throw "Expected an active queue index in '$footerBefore'." }
 $indexBefore = $positionMatch.Groups[1].Value
 $countBefore = $positionMatch.Groups[2].Value
@@ -162,7 +162,7 @@ Wait-Id 'cache_message' '已安排音频缓存清理' | Out-Null
 Tap (Wait-Id 'back_button')
 $titleAfter = (Wait-Id 'song_title' $titleBefore).GetAttribute('text')
 $footerAfter = (Wait-Id 'home_footer').GetAttribute('text')
-$positionAfter = [regex]::Match($footerAfter, '·\s*(\d+)\s*/\s*(\d+)')
+$positionAfter = [regex]::Match($footerAfter, '(\d+)\s*/\s*(\d+)')
 Assert-True ($titleAfter -eq $titleBefore) 'Returning from cache settings preserves the current song'
 Assert-True ($positionAfter.Success -and $positionAfter.Groups[1].Value -eq $indexBefore -and $positionAfter.Groups[2].Value -eq $countBefore) 'Returning from cache settings preserves the current queue index and size'
 

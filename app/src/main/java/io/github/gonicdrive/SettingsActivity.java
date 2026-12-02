@@ -3,7 +3,6 @@ package io.github.gonicdrive;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -11,9 +10,12 @@ import android.text.format.Formatter;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import io.github.gonicdrive.api.GonicClient;
 import io.github.gonicdrive.api.ServerConfig;
@@ -49,6 +51,7 @@ public final class SettingsActivity extends Activity {
     private Button tabConnection, tabCache, tabPlayback;
     private ScrollView connectionScroll, cacheScroll, playbackScroll;
     private Button audioLimitButton, preloadModeButton, playbackModeButton;
+    private Switch autoPlayOnStartupSwitch;
     private Button clearLibraryButton, clearAudioButton, refreshButton;
     private TextView librarySize, audioSize, cacheMessage, playbackMessage;
     private ProgressBar cacheProgress;
@@ -62,7 +65,18 @@ public final class SettingsActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_settings);
-        UiWindow.fit(this, findViewById(R.id.settings_root));
+        UiWindow.fit(this, findViewById(R.id.settings_root), false);
+        GlassUi.install(findViewById(R.id.settings_root));
+        GlassUi.surface(findViewById(R.id.settings_header), 24);
+        GlassUi.surface(findViewById(R.id.settings_tabs), 24);
+        GlassUi.surface(findViewById(R.id.settings_content_pane), 26);
+        GlassUi.surface(findViewById(R.id.settings_server_pane), 22);
+        GlassUi.surface(findViewById(R.id.settings_cache_options_pane), 22);
+        GlassUi.surface(findViewById(R.id.settings_cache_usage_pane), 22);
+        GlassUi.surface(findViewById(R.id.settings_playback_pane), 22);
+        GlassUi.row(findViewById(R.id.cache_library_row));
+        GlassUi.row(findViewById(R.id.cache_audio_row));
+        fitSettingsRows();
         store = new ConfigStore(this);
         cacheSettings = new CacheSettings(this);
         playbackSettings = new PlaybackSettings(this);
@@ -76,6 +90,7 @@ public final class SettingsActivity extends Activity {
         addButton = findViewById(R.id.add_server_button);
         deleteButton = findViewById(R.id.delete_server_button);
         save = findViewById(R.id.save_button);
+        GlassUi.primary(save);
         tabConnection = findViewById(R.id.settings_tab_connection);
         tabCache = findViewById(R.id.settings_tab_cache);
         tabPlayback = findViewById(R.id.settings_tab_playback);
@@ -85,6 +100,7 @@ public final class SettingsActivity extends Activity {
         audioLimitButton = findViewById(R.id.cache_audio_limit_button);
         preloadModeButton = findViewById(R.id.cache_preload_mode_button);
         playbackModeButton = findViewById(R.id.playback_mode_button);
+        autoPlayOnStartupSwitch = findViewById(R.id.playback_auto_play_on_startup);
         clearLibraryButton = findViewById(R.id.cache_clear_library_button);
         clearAudioButton = findViewById(R.id.cache_clear_audio_button);
         refreshButton = findViewById(R.id.cache_refresh_button);
@@ -135,6 +151,13 @@ public final class SettingsActivity extends Activity {
             renderPlaybackMode(PlaybackSettings.MODE_LIST_LOOP);
             showPlaybackMessage(R.string.playback_settings_read_error, true);
         }
+        try {
+            autoPlayOnStartupSwitch.setChecked(playbackSettings.autoPlayOnStartup());
+        } catch (RuntimeException error) {
+            autoPlayOnStartupSwitch.setChecked(false);
+            showPlaybackMessage(R.string.playback_settings_read_error, true);
+        }
+        autoPlayOnStartupSwitch.setOnCheckedChangeListener(this::onAutoPlayOnStartupChanged);
         TextWatcher changes = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -147,6 +170,48 @@ public final class SettingsActivity extends Activity {
         username.addTextChangedListener(changes);
         password.addTextChangedListener(changes);
         selectTab(state == null ? TAB_CONNECTION : state.getInt("tab", TAB_CONNECTION));
+    }
+
+    private void fitSettingsRows() {
+        fitResponsiveRow(R.id.settings_cache_columns, 640, 12);
+        fitResponsiveRow(R.id.settings_identity_fields, 480, 0);
+        fitResponsiveRow(R.id.settings_credentials_fields, 480, 0);
+        fitResponsiveRow(R.id.settings_server_actions, 400, 8);
+        fitResponsiveRow(R.id.settings_save_row, 400, 12);
+    }
+
+    private void fitResponsiveRow(int rowId, int minimumContentWidthDp, int verticalGapDp) {
+        LinearLayout row = findViewById(rowId);
+        LinearLayout.LayoutParams[] original = new LinearLayout.LayoutParams[row.getChildCount()];
+        int margins = 0;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            original[i] = new LinearLayout.LayoutParams(
+                    (LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams());
+            margins += original[i].getMarginStart() + original[i].getMarginEnd();
+        }
+        final int horizontalMargins = margins;
+        row.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            float density = getResources().getDisplayMetrics().density;
+            float fontScale = getResources().getConfiguration().fontScale;
+            int available = right - left - row.getPaddingLeft() - row.getPaddingRight();
+            boolean horizontal = available >= Math.round(
+                    minimumContentWidthDp * density * Math.max(1f, fontScale)) + horizontalMargins;
+            int orientation = horizontal ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL;
+            if (row.getOrientation() == orientation) return;
+            row.setOrientation(orientation);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                // Restore the XML widths, weights and margins when the window grows again.
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(original[i]);
+                if (!horizontal) {
+                    params.width = LinearLayout.LayoutParams.MATCH_PARENT;
+                    params.weight = 0;
+                    params.setMarginStart(0);
+                    params.setMarginEnd(0);
+                    if (i < row.getChildCount() - 1) params.bottomMargin += Math.round(verticalGapDp * density);
+                }
+                row.getChildAt(i).setLayoutParams(params);
+            }
+        });
     }
 
     // ---- tabs -----------------------------------------------------------------
@@ -166,8 +231,10 @@ public final class SettingsActivity extends Activity {
 
     private void styleTab(Button button, boolean active) {
         button.setSelected(active);
-        button.setTextColor(getColor(active ? R.color.on_accent : R.color.text_primary));
-        button.setBackgroundTintList(ColorStateList.valueOf(getColor(active ? R.color.accent : R.color.surface)));
+        button.setTextColor(getColor(active ? R.color.accent : R.color.text_secondary));
+        int label = button == tabConnection ? R.string.settings_tab_connection
+                : button == tabCache ? R.string.settings_tab_cache : R.string.settings_tab_playback;
+        button.setText(active ? getString(label) + " · 当前" : getString(label));
     }
 
     // ---- connection -------------------------------------------------------------
@@ -235,12 +302,13 @@ public final class SettingsActivity extends Activity {
                     + "\n" + value.baseUrl + "  ·  " + value.username;
             if (value.id.equals(editingId)) checked = i;
         }
-        new AlertDialog.Builder(this).setTitle(R.string.choose_server)
+        AlertDialog sheet = new AlertDialog.Builder(this).setTitle(R.string.choose_server)
                 .setSingleChoiceItems(choices, checked, (dialog, which) -> {
                     String id = profiles.get(which).id;
                     dialog.dismiss();
                     if (!id.equals(editingId) || !id.equals(activeId)) discardThen(() -> switchServer(id));
                 }).setNegativeButton(R.string.cancel, null).show();
+        GlassUi.dialog(sheet);
     }
 
     private void switchServer(String id) {
@@ -264,16 +332,17 @@ public final class SettingsActivity extends Activity {
         if (busy) return;
         hideKeyboard();
         if (!dirty) { action.run(); return; }
-        new AlertDialog.Builder(this).setTitle(R.string.unsaved_title).setMessage(R.string.unsaved_message)
+        AlertDialog sheet = new AlertDialog.Builder(this).setTitle(R.string.unsaved_title).setMessage(R.string.unsaved_message)
                 .setPositiveButton(R.string.discard_changes, (dialog, which) -> action.run())
                 .setNegativeButton(R.string.keep_editing, null).show();
+        GlassUi.dialog(sheet);
     }
 
     private void deleteServer() {
         ConfigStore.Profile value = profile(editingId);
         if (busy || value == null) return;
         hideKeyboard();
-        new AlertDialog.Builder(this).setTitle(getString(R.string.delete_server_title, value.name))
+        AlertDialog sheet = new AlertDialog.Builder(this).setTitle(getString(R.string.delete_server_title, value.name))
                 .setMessage(value.id.equals(activeId) ? R.string.delete_current_message : R.string.delete_server_message)
                 .setPositiveButton(R.string.delete_server, (dialog, which) -> {
                     try {
@@ -290,6 +359,7 @@ public final class SettingsActivity extends Activity {
                         showMessage("删除失败，请检查存储空间后重试", true);
                     }
                 }).setNegativeButton(R.string.cancel, null).show();
+        GlassUi.dialog(sheet);
     }
 
     /** A bare host or LAN address is assumed to be plain HTTP; full URLs keep their scheme. */
@@ -384,7 +454,7 @@ public final class SettingsActivity extends Activity {
         int current = cacheSettings.audioLimitMiB();
         int checked = indexOf(AUDIO_LIMIT_VALUES, current);
         String[] options = getResources().getStringArray(R.array.cache_audio_limit_options);
-        new AlertDialog.Builder(this)
+        AlertDialog sheet = new AlertDialog.Builder(this)
                 .setTitle(R.string.cache_audio_limit_label)
                 .setSingleChoiceItems(options, checked, (dialog, which) -> {
                     int value = AUDIO_LIMIT_VALUES[which];
@@ -399,13 +469,14 @@ public final class SettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+        GlassUi.dialog(sheet);
     }
 
     private void choosePreloadMode() {
         if (cacheBusy || gone()) return;
         int checked = indexOf(PRELOAD_MODE_VALUES, cacheSettings.preloadMode());
         String[] options = getResources().getStringArray(R.array.cache_preload_mode_options);
-        new AlertDialog.Builder(this)
+        AlertDialog sheet = new AlertDialog.Builder(this)
                 .setTitle(R.string.cache_preload_mode_label)
                 .setSingleChoiceItems(options, checked, (dialog, which) -> {
                     int value = PRELOAD_MODE_VALUES[which];
@@ -420,16 +491,18 @@ public final class SettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+        GlassUi.dialog(sheet);
     }
 
     private void confirmClear(boolean library) {
         if (cacheBusy || gone()) return;
-        new AlertDialog.Builder(this)
+        AlertDialog sheet = new AlertDialog.Builder(this)
                 .setTitle(library ? R.string.cache_clear_library_title : R.string.cache_clear_audio_title)
                 .setMessage(library ? R.string.cache_clear_library_message : R.string.cache_clear_audio_message)
                 .setPositiveButton(R.string.cache_clear, (dialog, which) -> clearCache(library))
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+        GlassUi.dialog(sheet);
     }
 
     private void clearCache(boolean library) {
@@ -545,7 +618,7 @@ public final class SettingsActivity extends Activity {
         if (gone()) return;
         int checked = indexOf(PLAYBACK_MODE_VALUES, playbackSettings.repeatMode());
         String[] options = getResources().getStringArray(R.array.playback_mode_options);
-        new AlertDialog.Builder(this)
+        AlertDialog sheet = new AlertDialog.Builder(this)
                 .setTitle(R.string.playback_mode_label)
                 .setSingleChoiceItems(options, checked, (dialog, which) -> {
                     int value = PLAYBACK_MODE_VALUES[which];
@@ -560,6 +633,19 @@ public final class SettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+        GlassUi.dialog(sheet);
+    }
+
+    private void onAutoPlayOnStartupChanged(CompoundButton button, boolean enabled) {
+        try {
+            playbackSettings.setAutoPlayOnStartup(enabled);
+            showPlaybackMessage(R.string.playback_autoplay_saved, false);
+        } catch (RuntimeException error) {
+            button.setOnCheckedChangeListener(null);
+            button.setChecked(!enabled);
+            button.setOnCheckedChangeListener(this::onAutoPlayOnStartupChanged);
+            showPlaybackMessage(R.string.playback_settings_save_error, true);
+        }
     }
 
     private void renderPlaybackMode(int value) {

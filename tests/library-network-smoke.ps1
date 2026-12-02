@@ -12,9 +12,9 @@ function Adb([string[]]$Arguments) {
     $result = & $AdbPath -s $Device @Arguments 2>&1
     if ($LASTEXITCODE -ne 0) { throw "adb failed: $result" }
 }
+. (Join-Path $PSScriptRoot 'ui-snapshot.ps1')
 function Read-Ui {
-    Adb @('shell','uiautomator','dump','/sdcard/library-network.xml')
-    Adb @('pull','/sdcard/library-network.xml',$uiFile)
+    Save-UiSnapshot $AdbPath $Device $uiFile
     $script:tree = (Select-Xml -LiteralPath $uiFile -XPath '/hierarchy').Node
 }
 function Get-Id([string]$Id) { $script:tree.SelectSingleNode("//node[@resource-id='io.github.gonicdrive:id/$Id']") }
@@ -39,23 +39,31 @@ function Tap($Node) {
 function Get-RowLabels($ListNode) {
     $labels = @()
     foreach ($row in $ListNode.ChildNodes) {
+        # Short windows can clip a row's text children; the row exposes its complete metadata.
+        $description = $row.GetAttribute('content-desc')
+        if (-not [string]::IsNullOrWhiteSpace($description)) { $labels += $description; continue }
         $parts = @()
         foreach ($textNode in $row.SelectNodes(".//node[@text!='']")) {
             $value = $textNode.GetAttribute('text')
             if (-not [string]::IsNullOrWhiteSpace($value)) { $parts += $value }
         }
         if ($parts.Count -gt 0) { $labels += ($parts -join ' / ') }
+        elseif ($row.GetAttribute('content-desc') -ne '') { $labels += $row.GetAttribute('content-desc') }
     }
     return ,$labels
 }
 function First-RowTitle($ListNode) {
     if ($ListNode.ChildNodes.Count -eq 0) { return '' }
+    $description = $ListNode.ChildNodes[0].GetAttribute('content-desc')
+    if ($description -match '^\d+，([^，]+)') { return ($Matches[1] -replace '^(?:当前|播放中)\s*·\s*','') }
     $texts = $ListNode.ChildNodes[0].SelectNodes(".//node[@text!='']")
     if ($texts.Count -eq 0) { return '' }
-    return ($texts[0].GetAttribute('text') -replace '^\d+\.\s*','' -replace '^(?:当前|播放中)\s*·\s*','')
+    $titleIndex = if ($texts.Count -gt 1 -and $texts[0].GetAttribute('text') -match '^\d+$') { 1 } else { 0 }
+    return ($texts[$titleIndex].GetAttribute('text') -replace '^\d+\.\s*','' -replace '^(?:当前|播放中)\s*·\s*','')
 }
 
 Adb @('reverse',"tcp:$DemoPort","tcp:$DemoPort")
+Adb @('shell','am','force-stop','io.github.gonicdrive')
 Adb @('shell','am','start','-n','io.github.gonicdrive/.MainActivity')
 Tap (Wait-Id 'library_button')
 Wait-Id 'library_summary' '张专辑' | Out-Null

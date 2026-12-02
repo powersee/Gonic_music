@@ -5,7 +5,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
 
-/** Keeps the approved 200 / 232 / 200 circular controls centred at every screen size. */
+/** Centres the circular controls while respecting both window height and touch target sizes. */
 public final class TransportControls extends ViewGroup {
     private static final float PRIMARY_RATIO = 232f / 200f;
     private static final float GAP_RATIO = 76f / 200f;
@@ -20,7 +20,8 @@ public final class TransportControls extends ViewGroup {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int availableWidth = Math.max(0, width - getPaddingLeft() - getPaddingRight());
         int minimum = dp(48);
-        int preferredSide = Math.max(minimum, Math.round(availableWidth * 200f / 1365f));
+        int maximum = getResources().getDimensionPixelSize(R.dimen.home_transport_max_side);
+        int preferredSide = Math.max(minimum, Math.min(maximum, Math.round(availableWidth * 200f / 1365f)));
         int preferredHeight = Math.round(preferredSide * PRIMARY_RATIO)
                 + getPaddingTop() + getPaddingBottom();
         int height = resolveSize(preferredHeight, heightMeasureSpec);

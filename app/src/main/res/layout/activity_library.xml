@@ -1,39 +1,216 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/library_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/background"
-    android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="8dp" android:paddingBottom="8dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-        <Button android:id="@+id/library_back" style="@style/QuietButton" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/back" android:drawableStart="@drawable/ic_back" android:drawablePadding="8dp" />
-        <TextView android:id="@+id/library_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginStart="16dp" android:text="@string/library" android:textColor="@color/text_primary" android:textSize="24sp"
-            android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:accessibilityHeading="true" />
-        <Button android:id="@+id/library_refresh" style="@style/QuietButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/library_refresh" />
+    android:id="@+id/library_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background"
+    android:paddingStart="@dimen/screen_gutter"
+    android:paddingEnd="@dimen/screen_gutter"
+    android:paddingTop="@dimen/screen_vertical_gutter"
+    android:paddingBottom="@dimen/screen_vertical_gutter">
+
+    <LinearLayout
+        android:id="@+id/library_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/screen_header_height"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="@dimen/screen_header_padding"
+        android:paddingBottom="@dimen/screen_header_padding">
+        <Button
+            android:id="@+id/library_back"
+            style="@style/QuietButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/back"
+            android:drawableStart="@drawable/ic_back"
+            android:drawablePadding="8dp" />
+        <TextView
+            android:id="@+id/library_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:text="@string/library"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:accessibilityHeading="true" />
+        <Button
+            android:id="@+id/library_refresh"
+            style="@style/QuietButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/library_refresh" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
-        <Button android:id="@+id/tab_albums" style="@style/QuietButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/library_albums" />
-        <Button android:id="@+id/tab_songs" style="@style/QuietButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/library_songs" />
-        <Button android:id="@+id/tab_playlists" style="@style/QuietButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/library_playlists" />
-        <Button android:id="@+id/tab_queue" style="@style/QuietButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/library_queue_tab" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="4dp">
-        <TextView android:id="@+id/library_summary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginStart="12dp" android:textColor="@color/text_secondary" android:textSize="16sp" android:maxLines="2" android:ellipsize="end" />
-        <Button android:id="@+id/library_play_all" style="@style/QuietButton" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/library_play_all" android:textColor="@color/accent" android:visibility="gone" />
-    </LinearLayout>
-    <TextView android:id="@+id/library_message" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:padding="12dp" android:textColor="@color/text_secondary" android:textSize="16sp" android:accessibilityLiveRegion="polite" android:visibility="gone" />
-    <ProgressBar android:id="@+id/library_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp"
-        android:indeterminate="true" android:visibility="invisible" />
-    <ListView android:id="@+id/library_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:divider="@color/surface" android:dividerHeight="1dp" android:listSelector="@color/surface_pressed"
-        android:drawSelectorOnTop="false" android:clipToPadding="false" android:paddingBottom="8dp" />
-    <LinearLayout android:id="@+id/library_pagination" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:visibility="gone">
-        <Button android:id="@+id/library_previous_page" style="@style/QuietButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/library_previous_page" />
-        <TextView android:id="@+id/library_page" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="@color/text_secondary" android:textSize="14sp" android:gravity="center" />
-        <Button android:id="@+id/library_next_page" style="@style/QuietButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/library_next_page" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/screen_section_gap"
+        android:orientation="horizontal">
+        <ScrollView
+            android:id="@+id/library_tabs"
+            android:layout_width="@dimen/screen_sidebar_width"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="@dimen/screen_section_gap"
+            android:padding="8dp"
+            android:clipToPadding="false"
+            android:scrollbars="none">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <Button
+                    android:id="@+id/tab_albums"
+                    style="@style/QuietButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/library_albums" />
+                <Button
+                    android:id="@+id/tab_songs"
+                    style="@style/QuietButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/library_songs" />
+                <Button
+                    android:id="@+id/tab_playlists"
+                    style="@style/QuietButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/library_playlists" />
+                <Button
+                    android:id="@+id/tab_queue"
+                    style="@style/QuietButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/library_queue_tab" />
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/library_content_pane"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="@dimen/library_content_padding">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical">
+                <TextView
+                    android:id="@+id/library_summary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="@dimen/screen_section_gap"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="16sp"
+                    android:maxLines="2"
+                    android:ellipsize="end" />
+                <Button
+                    android:id="@+id/library_play_all"
+                    style="@style/QuietButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/library_play_all"
+                    android:textColor="@color/text_primary"
+                    android:visibility="gone" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/library_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:accessibilityLiveRegion="polite"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:visibility="gone" />
+            <ProgressBar
+                android:id="@+id/library_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:indeterminate="true"
+                android:visibility="gone" />
+            <ListView
+                android:id="@+id/library_list"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="8dp"
+                android:listSelector="@android:color/transparent"
+                android:drawSelectorOnTop="false"
+                android:clipToPadding="false"
+                android:paddingBottom="4dp" />
+            <LinearLayout
+                android:id="@+id/library_pagination"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:visibility="gone">
+                <Button
+                    android:id="@+id/library_previous_page"
+                    style="@style/QuietButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/library_previous_page" />
+                <TextView
+                    android:id="@+id/library_page"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:gravity="center" />
+                <Button
+                    android:id="@+id/library_next_page"
+                    style="@style/QuietButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/library_next_page" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -2,6 +2,7 @@ package io.github.gonicdrive;
 
 import android.app.Activity;
 import android.content.ComponentName;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -64,7 +65,11 @@ public final class LibraryActivity extends Activity {
         super.onCreate(state);
         repository = LibraryRepository.get(this);
         setContentView(R.layout.activity_library);
-        UiWindow.fit(this, findViewById(R.id.library_root));
+        UiWindow.fit(this, findViewById(R.id.library_root), false);
+        GlassUi.install(findViewById(R.id.library_root));
+        GlassUi.surface(findViewById(R.id.library_header), 24);
+        GlassUi.surface(findViewById(R.id.library_tabs), 24);
+        GlassUi.surface(findViewById(R.id.library_content_pane), 26);
         heading = findViewById(R.id.library_title);
         summary = findViewById(R.id.library_summary);
         message = findViewById(R.id.library_message);
@@ -72,6 +77,7 @@ public final class LibraryActivity extends Activity {
         back = findViewById(R.id.library_back);
         refresh = findViewById(R.id.library_refresh);
         playAll = findViewById(R.id.library_play_all);
+        GlassUi.primary(playAll);
         previousPage = findViewById(R.id.library_previous_page);
         nextPage = findViewById(R.id.library_next_page);
         pagination = findViewById(R.id.library_pagination);
@@ -452,7 +458,7 @@ public final class LibraryActivity extends Activity {
         back.setText(detail ? (ALBUMS.equals(tab) ? "返回专辑" : "返回歌单") : "返回播放器");
         back.setEnabled(!selecting);
         refresh.setEnabled(!loading && !refreshing && !selecting);
-        progress.setVisibility(loading || refreshing || selecting ? View.VISIBLE : View.INVISIBLE);
+        progress.setVisibility(loading || refreshing || selecting ? View.VISIBLE : View.GONE);
         list.setEnabled(!selecting);
         boolean playable = !songs.isEmpty() && !QUEUE.equals(tab);
         playAll.setVisibility(playable ? View.VISIBLE : View.GONE);
@@ -529,31 +535,43 @@ public final class LibraryActivity extends Activity {
                 row = new LinearLayout(LibraryActivity.this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setMinimumHeight(dp(80));
+                row.setMinimumHeight(dp(76));
                 row.setPadding(dp(16), dp(10), dp(16), dp(10));
+                GlassUi.row(row);
+                TextView number = new TextView(LibraryActivity.this);
+                number.setTextSize(16);
+                number.setTypeface(Typeface.MONOSPACE);
+                number.setGravity(Gravity.CENTER);
+                row.addView(number, new LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.WRAP_CONTENT));
                 LinearLayout lines = new LinearLayout(LibraryActivity.this);
                 lines.setOrientation(LinearLayout.VERTICAL);
+                lines.setPadding(0, 0, dp(16), 0);
                 TextView title = new TextView(LibraryActivity.this);
                 title.setTextSize(20);
+                title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 title.setMaxLines(1);
                 title.setEllipsize(TextUtils.TruncateAt.END);
                 lines.addView(title);
                 TextView subtitle = new TextView(LibraryActivity.this);
-                subtitle.setTextSize(16);
+                subtitle.setTextSize(15);
                 subtitle.setTextColor(getColor(R.color.text_secondary));
+                subtitle.setPadding(0, dp(4), 0, 0);
                 subtitle.setMaxLines(1);
                 subtitle.setEllipsize(TextUtils.TruncateAt.END);
                 lines.addView(subtitle);
                 row.addView(lines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
                 TextView trailing = new TextView(LibraryActivity.this);
-                trailing.setTextSize(16);
+                trailing.setTextSize(14);
                 trailing.setTextColor(getColor(R.color.text_secondary));
-                trailing.setPadding(dp(20), 0, 0, 0);
+                trailing.setPadding(dp(4), 0, 0, 0);
                 row.addView(trailing);
             }
-            LinearLayout lines = (LinearLayout) row.getChildAt(0);
+            TextView number = (TextView) row.getChildAt(0);
+            LinearLayout lines = (LinearLayout) row.getChildAt(1);
             TextView title = (TextView) lines.getChildAt(0), subtitle = (TextView) lines.getChildAt(1);
-            TextView trailing = (TextView) row.getChildAt(1);
+            TextView trailing = (TextView) row.getChildAt(2);
+            int ordinal = position + 1 + (detailId.isEmpty() && (ALBUMS.equals(tab) || SONGS.equals(tab)) ? offset : 0);
+            number.setText(String.format(Locale.ROOT, "%02d", ordinal));
             boolean current = false;
             if (ALBUMS.equals(tab) && detailId.isEmpty()) {
                 Album album = albums.get(position);
@@ -569,14 +587,17 @@ public final class LibraryActivity extends Activity {
                 Song song = songs.get(position);
                 current = controller != null && controller.getCurrentMediaItem() != null
                         && (QUEUE.equals(tab) ? position == queueIndex : song.id.equals(controller.getCurrentMediaItem().mediaId));
-                title.setText((current ? (controller.getPlayWhenReady() ? "播放中 · " : "当前 · ")
-                        : (position + 1 + (SONGS.equals(tab) ? offset : 0)) + ". ") + text(song.title, "未命名歌曲"));
+                title.setText((current ? (controller.getPlayWhenReady() ? "播放中 · " : "当前 · ") : "")
+                        + text(song.title, "未命名歌曲"));
                 subtitle.setText(text(song.artist, "未知歌手") + (song.album == null || song.album.isEmpty() ? "" : " / " + song.album));
                 trailing.setText(duration(song.durationSeconds));
             }
+            row.setSelected(current);
+            number.setTextColor(getColor(current ? R.color.accent : R.color.text_secondary));
             title.setTextColor(getColor(current ? R.color.accent : R.color.text_primary));
-            row.setContentDescription(title.getText() + "，" + subtitle.getText() + "，" + trailing.getText());
+            row.setContentDescription(number.getText() + "，" + title.getText() + "，" + subtitle.getText() + "，" + trailing.getText());
             row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            number.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             lines.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             trailing.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             return row;

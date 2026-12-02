@@ -42,6 +42,7 @@ public final class PlaybackService extends MediaSessionService {
     public static final String RETRY = "io.github.gonicdrive.RETRY";
     public static final String PLAY_LIBRARY = "io.github.gonicdrive.PLAY_LIBRARY";
     public static final String PLAY_QUEUE = "io.github.gonicdrive.PLAY_QUEUE";
+    public static final String STARTUP_PLAY = "io.github.gonicdrive.STARTUP_PLAY";
     private SettableFuture<SessionResult> libraryRequest;
     public static final String STATUS = "status", BUSY = "busy", ERROR = "error";
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -73,6 +74,7 @@ public final class PlaybackService extends MediaSessionService {
         });
     };
     private final SharedPreferences.OnSharedPreferenceChangeListener playbackListener = (preferences, key) -> {
+        if (!PlaybackSettings.KEY_REPEAT_MODE.equals(key)) return;
         main.post(() -> {
             if (destroyed || player == null) return;
             player.setRepeatMode(playerRepeatMode(playbackSettings.repeatMode()));
@@ -134,7 +136,8 @@ public final class PlaybackService extends MediaSessionService {
                                 .add(new SessionCommand(RELOAD, Bundle.EMPTY))
                                 .add(new SessionCommand(RETRY, Bundle.EMPTY))
                                 .add(new SessionCommand(PLAY_LIBRARY, Bundle.EMPTY))
-                                .add(new SessionCommand(PLAY_QUEUE, Bundle.EMPTY)).build()).build();
+                                .add(new SessionCommand(PLAY_QUEUE, Bundle.EMPTY))
+                                .add(new SessionCommand(STARTUP_PLAY, Bundle.EMPTY)).build()).build();
             }
             @Override public ListenableFuture<SessionResult> onCustomCommand(MediaSession session,
                     MediaSession.ControllerInfo controller, SessionCommand command, Bundle args) {
@@ -142,6 +145,7 @@ public final class PlaybackService extends MediaSessionService {
                     return Futures.immediateFuture(new SessionResult(androidx.media3.session.SessionError.ERROR_PERMISSION_DENIED));
                 if (PLAY_LIBRARY.equals(command.customAction)) return playLibrary(args);
                 if (PLAY_QUEUE.equals(command.customAction)) return playQueue(args);
+                if (STARTUP_PLAY.equals(command.customAction)) return playOnStartup();
                 if (RELOAD.equals(command.customAction)) loadQueue(false, true);
                 else if (RETRY.equals(command.customAction)) {
                     if (loading) pendingPlay = true;
@@ -184,6 +188,22 @@ public final class PlaybackService extends MediaSessionService {
         if (mode == PlaybackSettings.MODE_SEQUENTIAL) return Player.REPEAT_MODE_OFF;
         if (mode == PlaybackSettings.MODE_SINGLE_LOOP) return Player.REPEAT_MODE_ONE;
         return Player.REPEAT_MODE_ALL;
+    }
+
+    private ListenableFuture<SessionResult> playOnStartup() {
+        if (!playbackSettings.autoPlayOnStartup())
+            return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_SUCCESS));
+        if (loading) {
+            pendingPlay = true;
+        } else if (player.getMediaItemCount() == 0) {
+            loadQueue(true, false);
+        } else {
+            if (player.getPlaybackState() == Player.STATE_ENDED) player.seekToDefaultPosition();
+            if (player.getPlaybackState() == Player.STATE_IDLE || player.getPlayerError() != null)
+                player.prepare();
+            player.play();
+        }
+        return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_SUCCESS));
     }
 
     /** Native playlist preloading follows repeat/shuffle order and yields to normal player loading. */

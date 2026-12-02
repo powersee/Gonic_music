@@ -105,8 +105,11 @@
     <string name="playback_mode_label">播放模式</string>
     <string name="playback_mode_default">列表循环（默认）</string>
     <string name="playback_mode_hint">列表循环：播完最后一首后回到第一首继续播放；顺序播放：播完最后一首后停止；单曲循环：反复播放当前歌曲。</string>
-    <string name="playback_note">播放模式更改后立即生效，不影响当前队列和播放进度。</string>
+    <string name="playback_autoplay_label">启动应用时自动播放</string>
+    <string name="playback_autoplay_hint">开启后，从启动器打开应用时自动续播上次保存的队列位置；默认关闭。</string>
+    <string name="playback_note">播放设置更改后立即保存；启动自动播放将在下次从启动器打开应用时生效。</string>
     <string name="playback_mode_saved">播放模式已切换，立即生效。</string>
+    <string name="playback_autoplay_saved">启动自动播放设置已保存。</string>
     <string name="playback_settings_read_error">读取播放设置失败，请稍后重试。</string>
     <string name="playback_settings_save_error">保存播放设置失败，请稍后重试。</string>
     <string-array name="playback_mode_options">

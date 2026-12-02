@@ -2,7 +2,17 @@
 
 面向横屏使用的 Android 音乐播放器，通过 Subsonic API 连接 Gonic，直接播放服务器提供的音频流。支持 Android 10（API 29）及以上版本。
 
-![playing](artifacts\playing.png)
+![playing](artifacts/glass/player.png)
+
+## glass 分支：液态玻璃界面
+
+播放器、音乐库、连接 / 缓存 / 播放设置及原生对话框使用统一的蓝青色透明玻璃材质，保留横屏布局、中文操作标签、键盘焦点和至少 48dp 的操作目标。播放器采用圆形玻璃控制键；音乐库和设置采用左侧页签与右侧内容面板。缓存设置在宽屏并排显示，空间不足或字体放大时自动上下排列。
+
+材质参考 [Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android) 的视觉方向，以 Java 和原生 View 独立实现，不引入 Kotlin、Compose、NDK 或新的依赖。Android 13 / API 33 及以上的硬件画布使用 AGSL 折射、边缘高光和轻微色散；Android 10–12L、软件画布或着色器创建失败时使用柔化位图采样回退。
+
+每个窗口共享缓存的装饰背景，按各个控件在屏幕中的位置采样。背景只在尺寸改变时生成，没有持续动画或前台画面截图，文字和密码不会进入玻璃采样位图。
+
+[播放器截图](artifacts/glass/player.png) · [音乐库截图](artifacts/glass/library.png) · [设置截图](artifacts/glass/settings-connection.png)
 
 ## v1.4 设置分页与播放模式
 
@@ -100,6 +110,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tests/cache-smoke.ps1 -Device emul
 ```
 
 演示服务仅监听本机。脚本通过 ADB reverse 转发演示端口，仅允许 emulator-* 设备，会把该模拟器中的连接设置改为演示账户；不会操作连接的实体手机。演示曲库包含 3 张专辑、1 个歌单和 107 首可播放曲目，用于验证跨页浏览。界面截图保存在 `artifacts/library/`。
+
+播放计时持续更新时，`uiautomator dump` 可能无法等到界面空闲。安装上述 AndroidTest APK 后，曲库、离线曲库、缓存和多服务器冒烟脚本会自动使用独立测试进程中的 `UiSnapshotInstrumentation`，直接读取当前无障碍树，不重启播放器；密码节点仅写入等长掩码。未安装测试 APK 时仍可回退到系统快照，但无法取得新快照时会明确失败，避免复用旧 XML。
 
 清理中断的冷启动恢复可单独验证（会清空所选模拟器中本应用的数据）：
 

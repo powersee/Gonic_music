@@ -28,6 +28,7 @@ public final class MainActivity extends Activity {
     private ProgressBar songProgress;
     private TransportButton previous, play, next;
     private boolean reloadWhenReady;
+    private boolean startupPlaybackPending;
     private final Player.Listener playerListener = new Player.Listener() {
         @Override public void onEvents(Player player, Player.Events events) { render(); }
     };
@@ -39,7 +40,11 @@ public final class MainActivity extends Activity {
         super.onCreate(savedState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_main);
-        findViewById(R.id.home_root).setBackground(new HomeBackdropDrawable(this));
+        GlassUi.install(findViewById(R.id.home_root));
+        GlassUi.surface(findViewById(R.id.home_header), 24);
+        GlassUi.surface(findViewById(R.id.home_player_panel), 32);
+        GlassUi.surface(findViewById(R.id.status), 100);
+        GlassUi.surface(findViewById(R.id.home_footer), 100);
         UiWindow.fit(this, findViewById(R.id.home_root), false);
         title = findViewById(R.id.song_title);
         artist = findViewById(R.id.song_artist);
@@ -61,6 +66,7 @@ public final class MainActivity extends Activity {
         previous.setOnClickListener(view -> skip(false));
         next.setOnClickListener(view -> skip(true));
         if (savedState != null) reloadWhenReady = savedState.getBoolean("reload");
+        startupPlaybackPending = savedState == null && Intent.ACTION_MAIN.equals(getIntent().getAction());
         render();
     }
 
@@ -91,6 +97,11 @@ public final class MainActivity extends Activity {
                 controller = request.get();
                 controller.addListener(playerListener);
                 if (reloadWhenReady) reload();
+                if (startupPlaybackPending) {
+                    startupPlaybackPending = false;
+                    controller.sendCustomCommand(
+                            new SessionCommand(PlaybackService.STARTUP_PLAY, Bundle.EMPTY), Bundle.EMPTY);
+                }
                 render();
             } catch (Exception ignored) {
                 status.setText("播放器连接失败，请点击播放重试");

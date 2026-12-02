@@ -21,9 +21,9 @@ function Invoke-Adb([string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "adb failed: $result" }
     return $result
 }
+. (Join-Path $PSScriptRoot 'ui-snapshot.ps1')
 function Read-Ui {
-    Invoke-Adb @('shell','uiautomator','dump','/sdcard/gonic-connections-test.xml') | Out-Null
-    Invoke-Adb @('pull','/sdcard/gonic-connections-test.xml',$uiFile) | Out-Null
+    Save-UiSnapshot $AdbPath $Device $uiFile
     $script:tree = (Select-Xml -LiteralPath $uiFile -XPath '/hierarchy').Node
 }
 function Get-Id([string]$Id) {
@@ -33,7 +33,11 @@ function Wait-Id([string]$Id, [string]$Text = '') {
     for ($attempt = 0; $attempt -lt 16; $attempt++) {
         Read-Ui
         $node = Get-Id $Id
-        if ($null -ne $node -and $node.GetAttribute('enabled') -eq 'true' -and ($Text -eq '' -or $node.GetAttribute('text').Contains($Text))) { return $node }
+        $matchesText = $null -ne $node -and ($Text -eq '' -or $node.GetAttribute('text').Contains($Text))
+        if ($Id -eq 'home_footer' -and $null -ne $node -and $Text -ne '') {
+            $matchesText = ($node.GetAttribute('text') -replace '\s','').EndsWith(($Text -replace '\s',''))
+        }
+        if ($null -ne $node -and $node.GetAttribute('enabled') -eq 'true' -and $matchesText) { return $node }
         $scroll = Get-Id 'settings_scroll'
         if ($null -eq $node -and $null -ne $scroll) {
             $bounds = [regex]::Matches($scroll.GetAttribute('bounds'), '\d+')
@@ -116,21 +120,22 @@ Read-Ui
 Assert-True ($null -eq $script:tree.SelectSingleNode("//node[@resource-id='io.github.gonicdrive:id/source_button']")) 'Connection settings no longer expose a source button'
 Save-Connection
 Wait-Id 'home_footer' '/ 107' | Out-Null
-Assert-True ((Get-Id 'home_footer').GetAttribute('text').Contains('/ 107')) 'New server A loads a random 107-song queue because the fixture ignores requested size 100'
+Assert-True ((Get-Id 'home_footer').GetAttribute('text').Replace(' ', '').EndsWith('/107')) 'New server A loads a random 107-song queue because the fixture ignores requested size 100'
 Click-Id 'settings_button'
 Wait-Id 'server_status' $homeName | Out-Null
 Click-Id 'add_server_button'
-Assert-True ((Wait-Id 'server_url').GetAttribute('text') -eq 'https://music.example.com 或 http://192.168.1.10:4747') 'Adding a server opens an empty form'
+$newServerUrl = (Wait-Id 'server_url').GetAttribute('text')
+Assert-True ($newServerUrl -eq '' -or $newServerUrl -eq '192.168.1.10:4747 或 https://music.example.com') 'Adding a server opens an empty form'
 Fill-Connection $carName $SecondPort $secondPath
 Save-Connection
 Wait-Id 'home_footer' '/ 7' | Out-Null
-Assert-True ((Get-Id 'home_footer').GetAttribute('text').Contains('/ 7')) 'New server B defaults to its own random seven-song queue'
+Assert-True ((Get-Id 'home_footer').GetAttribute('text').Replace(' ', '').EndsWith('/7')) 'New server B defaults to its own random seven-song queue'
 Click-Id 'settings_button'
 Wait-Id 'server_status' $carName | Out-Null
 Screenshot 'servers-settings'
 Activate-Server $homeName
 Wait-Id 'home_footer' '/ 107' | Out-Null
-Assert-True ((Get-Id 'home_footer').GetAttribute('text').Contains('/ 107')) 'Selecting server A returns home and reloads its random 107-song queue without saving'
+Assert-True ((Get-Id 'home_footer').GetAttribute('text').Replace(' ', '').EndsWith('/107')) 'Selecting server A returns home and reloads its random 107-song queue without saving'
 Click-Id 'settings_button'
 Wait-Id 'server_status' $homeName | Out-Null
 Set-Field 'password' 'incorrect-fixture-password'
@@ -141,7 +146,7 @@ Assert-True ((Wait-Id 'server_name').GetAttribute('text') -eq $homeName) 'Failed
 Set-Field 'password' 'gonic-demo123'
 Save-Connection
 Wait-Id 'home_footer' '/ 107' | Out-Null
-Assert-True ((Get-Id 'home_footer').GetAttribute('text').Contains('/ 107')) 'Correcting the edited password still tests and saves server A with its random 107-song queue'
+Assert-True ((Get-Id 'home_footer').GetAttribute('text').Replace(' ', '').EndsWith('/107')) 'Correcting the edited password still tests and saves server A with its random 107-song queue'
 Click-Id 'play_button'
 Wait-Id 'status' '正在播放' | Out-Null
 Click-Id 'settings_button'
@@ -181,7 +186,7 @@ Assert-True ($null -ne $script:tree.SelectSingleNode("//node[@text='有尚未保
 Click-SystemButton 'button1'
 Wait-Id 'settings_button' | Out-Null
 Wait-Id 'home_footer' '/ 107' | Out-Null
-Assert-True ((Get-Id 'home_footer').GetAttribute('text').Contains('/ 107')) 'Discarding dirty values activates server A and returns home with its 107-song queue'
+Assert-True ((Get-Id 'home_footer').GetAttribute('text').Replace(' ', '').EndsWith('/107')) 'Discarding dirty values activates server A and returns home with its 107-song queue'
 Click-Id 'settings_button'
 Wait-Id 'server_status' $homeName | Out-Null
 Assert-True ((Wait-Id 'server_name').GetAttribute('text') -eq $homeName) 'Discarded server B edits do not replace server A name'
@@ -211,7 +216,7 @@ Assert-True (@($remainingRows | Where-Object { $_.GetAttribute('text').StartsWit
 Click-SystemButton 'button2'
 Activate-Server $homeName
 Wait-Id 'home_footer' '/ 107' | Out-Null
-Assert-True ((Get-Id 'home_footer').GetAttribute('text').Contains('/ 107')) 'With no active server, selecting the remaining saved form returns home with its 107-song queue'
+Assert-True ((Get-Id 'home_footer').GetAttribute('text').Replace(' ', '').EndsWith('/107')) 'With no active server, selecting the remaining saved form returns home with its 107-song queue'
 Click-Id 'settings_button'
 Wait-Id 'server_status' $homeName | Out-Null
 Click-Id 'delete_server_button'

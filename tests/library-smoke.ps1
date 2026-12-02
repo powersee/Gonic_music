@@ -18,9 +18,9 @@ function Invoke-Adb([string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "adb failed: $result" }
     return $result
 }
+. (Join-Path $PSScriptRoot 'ui-snapshot.ps1')
 function Read-Ui {
-    Invoke-Adb @('shell','uiautomator','dump','/sdcard/gonic-library-test.xml') | Out-Null
-    Invoke-Adb @('pull','/sdcard/gonic-library-test.xml',$uiFile) | Out-Null
+    Save-UiSnapshot $AdbPath $Device $uiFile
     $script:tree = (Select-Xml -LiteralPath $uiFile -XPath '/hierarchy').Node
 }
 function Get-Id([string]$Id) {
@@ -133,7 +133,7 @@ Wait-Id 'library_summary' '本页 7 首' | Out-Null
 Click-Id 'library_play_all'
 Wait-Id 'song_title' | Out-Null
 Assert-True ((Get-Id 'song_title').GetAttribute('text') -ne '让音乐，随你出发') 'Play song page creates a playable queue'
-Assert-True ((Get-Id 'home_footer').GetAttribute('text').Contains('/ 7')) 'Playing the second page queues its seven songs only'
+Assert-True ((Get-Id 'home_footer').GetAttribute('text').Replace(' ', '').EndsWith('/7')) 'Playing the second page queues its seven songs only'
 Click-Id 'library_button'
 Click-Id 'tab_playlists'
 Wait-Id 'library_summary' '个歌单' | Out-Null
