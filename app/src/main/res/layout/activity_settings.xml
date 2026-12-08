@@ -86,6 +86,18 @@
                     android:textSize="16sp"
                     android:text="@string/settings_tab_cache" />
                 <Button
+                    android:id="@+id/settings_tab_appearance"
+                    style="@style/SettingsTab"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:textSize="16sp"
+                    android:text="@string/settings_tab_appearance" />
+                <Button
                     android:id="@+id/settings_tab_playback"
                     style="@style/SettingsTab"
                     android:layout_width="match_parent"
@@ -579,64 +591,130 @@
                 android:padding="@dimen/screen_content_padding"
                 android:visibility="gone">
                 <LinearLayout
-                    android:id="@+id/settings_playback_pane"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/settings_card_padding">
-                    <Switch
-                        android:id="@+id/playback_auto_play_on_startup"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:id="@+id/settings_playback_pane"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="56dp"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="4dp"
-                        android:text="@string/playback_autoplay_label"
-                        android:textColor="@color/text_primary"
-                        android:textSize="18sp" />
-                    <TextView
+                        android:orientation="vertical"
+                        android:padding="@dimen/settings_card_padding">
+                        <Switch
+                            android:id="@+id/playback_auto_play_on_startup"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="56dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/playback_autoplay_label"
+                            android:textColor="@color/text_primary"
+                            android:textSize="18sp" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/playback_autoplay_hint"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="16sp" />
+                        <TextView
+                            style="@style/FieldLabel"
+                            android:layout_marginTop="24dp"
+                            android:layout_marginBottom="8dp"
+                            android:text="@string/playback_mode_label"
+                            android:textColor="@color/text_primary"
+                            android:textSize="18sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:labelFor="@id/playback_mode_button" />
+                        <Button
+                            android:id="@+id/playback_mode_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="52dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:text="@string/playback_mode_default"
+                            android:textAllCaps="false"
+                            android:textSize="18sp"
+                            android:textColor="@color/text_primary" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/playback_mode_hint"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="16sp" />
+                        <TextView
+                            android:id="@+id/playback_message"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="@string/playback_note"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="16sp"
+                            android:accessibilityLiveRegion="polite" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+
+            <ScrollView
+                android:id="@+id/settings_appearance_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:clipToPadding="false"
+                android:padding="@dimen/screen_content_padding"
+                android:visibility="gone">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:id="@+id/settings_home_appearance_pane"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/playback_autoplay_hint"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="16sp" />
-                    <TextView
-                        style="@style/FieldLabel"
-                        android:layout_marginTop="24dp"
-                        android:layout_marginBottom="8dp"
-                        android:text="@string/playback_mode_label"
-                        android:textColor="@color/text_primary"
-                        android:textSize="18sp"
-                        android:fontFamily="sans-serif-medium"
-                        android:labelFor="@id/playback_mode_button" />
-                    <Button
-                        android:id="@+id/playback_mode_button"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="52dp"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:text="@string/playback_mode_default"
-                        android:textAllCaps="false"
-                        android:textSize="18sp"
-                        android:textColor="@color/text_primary" />
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/playback_mode_hint"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="16sp" />
-                    <TextView
-                        android:id="@+id/playback_message"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/playback_note"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="16sp"
-                        android:accessibilityLiveRegion="polite" />
+                        android:orientation="vertical"
+                        android:padding="@dimen/settings_card_padding">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_appearance_section"
+                            android:textColor="@color/text_primary"
+                            android:textSize="18sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:accessibilityHeading="true"
+                            android:labelFor="@id/home_style_button" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/home_style_hint"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="16sp" />
+                        <Button
+                            android:id="@+id/home_style_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:minHeight="52dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="12dp"
+                            android:paddingBottom="12dp"
+                            android:text="@string/home_style_glass"
+                            android:textAllCaps="false"
+                            android:textSize="18sp"
+                            android:textColor="@color/text_primary" />
+                        <TextView
+                            android:id="@+id/home_style_message"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/home_style_note"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="16sp"
+                            android:accessibilityLiveRegion="polite" />
+                    </LinearLayout>
                 </LinearLayout>
             </ScrollView>
         </FrameLayout>

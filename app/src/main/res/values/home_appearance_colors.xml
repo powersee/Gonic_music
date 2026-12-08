@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- These colors are applied only to the shared homepage structure. -->
+    <color name="classic_home_background">#F3F6F4</color>
+    <color name="classic_home_surface">#E7EEEA</color>
+    <color name="classic_home_pressed">#D5E2DB</color>
+    <color name="classic_home_primary">#15211B</color>
+    <color name="classic_home_secondary">#52635A</color>
+    <color name="classic_home_accent">#28664F</color>
+    <color name="classic_home_on_accent">#FFFFFF</color>
+    <color name="classic_home_outline">#66796F</color>
+    <color name="classic_home_error">#B3261E</color>
+    <color name="classic_home_track">#B9CBC1</color>
+    <color name="aurora_home_background">#0C1623</color>
+    <color name="aurora_home_surface">#CC2A3D4E</color>
+    <color name="aurora_home_surface_end">#B31A2633</color>
+    <color name="aurora_home_pressed">#405C70</color>
+    <color name="aurora_home_primary">#EFFBFF</color>
+    <color name="aurora_home_secondary">#BFCDD9</color>
+    <color name="aurora_home_accent">#6AE6DC</color>
+    <color name="aurora_home_on_accent">#073A40</color>
+    <color name="aurora_home_outline">#8EB5CBDF</color>
+    <color name="aurora_home_error">#FFB4AB</color>
+    <color name="aurora_home_track">#304455</color>
+    <color name="aurora_home_cyan">#22D9E0</color>
+    <color name="aurora_home_green">#35E8AC</color>
+    <color name="aurora_home_violet">#8053CE</color>
+</resources>

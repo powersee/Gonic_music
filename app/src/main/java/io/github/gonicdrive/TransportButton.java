@@ -3,6 +3,8 @@ package io.github.gonicdrive;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.CornerPathEffect;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
@@ -11,13 +13,15 @@ import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
 
-/** A transparent circular lens with a native, labelled button accessibility role. */
+/** A home transport control with a native, labelled button accessibility role. */
 public final class TransportButton extends View {
     public static final int PREVIOUS = 0, PLAY = 1, NEXT = 2;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path icon = new Path();
     private final Typeface labelTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private final CornerPathEffect roundedIcon;
+    private HomePalette palette;
+    private Shader iconFill;
     private int kind = PLAY;
     private boolean playing;
     private String label = "播放";
@@ -31,13 +35,21 @@ public final class TransportButton extends View {
         setMinimumHeight(dp(48));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         roundedIcon = new CornerPathEffect(dp(4));
+        palette = HomePalette.create(context, HomeAppearanceSettings.GLASS);
     }
 
     public void configure(int kind) {
         this.kind = kind;
-        setBackground(new GlassDrawable(this, 1000, kind == PLAY ? GlassDrawable.PRIMARY : GlassDrawable.BUTTON));
-        updateGeometry();
+        setAppearance(palette);
         setPlaybackState(false, false);
+    }
+
+    void setAppearance(HomePalette palette) {
+        this.palette = palette;
+        setBackground(HomeAppearance.controlBackground(this, palette, kind == PLAY,
+                palette.style == HomeAppearanceSettings.CLASSIC ? 24 : 1000));
+        updateGeometry();
+        invalidate();
     }
 
     public void setPlaybackState(boolean playing, boolean buffering) {
@@ -62,6 +74,10 @@ public final class TransportButton extends View {
         cx = getWidth() / 2f;
         cy = getHeight() * .42f;
         iconSize = Math.min(Math.min(getWidth(), getHeight()) * .28f, dp(80));
+        iconFill = getHeight() > 0 && palette.style == HomeAppearanceSettings.AURORA
+                ? new LinearGradient(0, cy - iconSize / 2, 0, cy + iconSize / 2,
+                        new int[]{0xFFD9FFF9, palette.green, palette.cyan}, null, Shader.TileMode.CLAMP)
+                : null;
         updateIcon();
     }
 
@@ -93,16 +109,26 @@ public final class TransportButton extends View {
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float opacity = isEnabled() ? 1f : .42f;
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(dp(1));
-        paint.setColor(kind == PLAY ? 0x256FE3D5 : 0x127BCEDB);
-        float inset = Math.min(getWidth(), getHeight()) * .10f;
-        canvas.drawOval(inset, inset, getWidth() - inset, getHeight() - inset, paint);
+        paint.setShader(null);
+        if (palette.style != HomeAppearanceSettings.CLASSIC) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(1));
+            paint.setColor(palette.style == HomeAppearanceSettings.GLASS
+                    ? kind == PLAY ? 0x256FE3D5 : 0x127BCEDB : 0x306AE6DC);
+            float inset = Math.min(getWidth(), getHeight()) * .10f;
+            canvas.drawOval(inset, inset, getWidth() - inset, getHeight() - inset, paint);
+        }
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(getContext().getColor(R.color.home_text_primary));
+        int foreground = kind == PLAY && palette.style != HomeAppearanceSettings.GLASS
+                ? palette.onAccent : palette.primary;
+        paint.setColor(foreground);
+        if (kind != PLAY) paint.setShader(iconFill);
         paint.setAlpha(Math.round(255 * opacity));
         paint.setPathEffect(roundedIcon);
         canvas.drawPath(icon, paint);
+        paint.setShader(null);
+        paint.setColor(foreground);
+        paint.setAlpha(Math.round(255 * opacity));
         paint.setPathEffect(null);
         paint.setTypeface(labelTypeface);
         paint.setTextAlign(Paint.Align.CENTER);

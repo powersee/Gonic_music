@@ -27,6 +27,7 @@ public final class MainActivity extends Activity {
     private TextView title, artist, status, footer, elapsedTime, durationTime;
     private ProgressBar songProgress;
     private TransportButton previous, play, next;
+    private HomeAppearance appearance;
     private boolean reloadWhenReady;
     private boolean startupPlaybackPending;
     private final Player.Listener playerListener = new Player.Listener() {
@@ -40,11 +41,8 @@ public final class MainActivity extends Activity {
         super.onCreate(savedState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_main);
+        // Install the scroll/size invalidation hooks once; appearance changes only replace drawables.
         GlassUi.install(findViewById(R.id.home_root));
-        GlassUi.surface(findViewById(R.id.home_header), 24);
-        GlassUi.surface(findViewById(R.id.home_player_panel), 32);
-        GlassUi.surface(findViewById(R.id.status), 100);
-        GlassUi.surface(findViewById(R.id.home_footer), 100);
         UiWindow.fit(this, findViewById(R.id.home_root), false);
         title = findViewById(R.id.song_title);
         artist = findViewById(R.id.song_artist);
@@ -67,6 +65,8 @@ public final class MainActivity extends Activity {
         next.setOnClickListener(view -> skip(true));
         if (savedState != null) reloadWhenReady = savedState.getBoolean("reload");
         startupPlaybackPending = savedState == null && Intent.ACTION_MAIN.equals(getIntent().getAction());
+        appearance = new HomeAppearance(this);
+        appearance.apply();
         render();
     }
 
@@ -74,6 +74,11 @@ public final class MainActivity extends Activity {
         super.onStart();
         connect();
         main.post(clock);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (appearance.apply()) render();
     }
 
     private void connect() {
@@ -105,7 +110,7 @@ public final class MainActivity extends Activity {
                 render();
             } catch (Exception ignored) {
                 status.setText("播放器连接失败，请点击播放重试");
-                status.setTextColor(getColor(R.color.home_error));
+                status.setTextColor(appearance.palette().error);
                 connecting = null;
             }
         }, getMainExecutor());
@@ -150,7 +155,8 @@ public final class MainActivity extends Activity {
         next.setEnabled(hasSong && !extras.getBoolean(PlaybackService.BUSY));
         play.setPlaybackState(playing, busy);
         String message = extras.getString(PlaybackService.STATUS, "");
-        status.setTextColor(getColor(extras.getBoolean(PlaybackService.ERROR) ? R.color.home_error : R.color.home_accent));
+        HomePalette palette = appearance.palette();
+        status.setTextColor(extras.getBoolean(PlaybackService.ERROR) ? palette.error : palette.accent);
         if (hasSong) {
             MediaMetadata metadata = controller.getMediaMetadata();
             setTextIfChanged(title, empty(metadata.title) ? "未命名歌曲" : metadata.title);

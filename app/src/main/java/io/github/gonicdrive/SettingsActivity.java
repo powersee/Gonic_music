@@ -25,9 +25,9 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** One settings screen with connection, cache and playback tabs. */
+/** One settings screen with connection, cache, appearance and playback tabs. */
 public final class SettingsActivity extends Activity {
-    private static final int TAB_CONNECTION = 0, TAB_CACHE = 1, TAB_PLAYBACK = 2;
+    private static final int TAB_CONNECTION = 0, TAB_CACHE = 1, TAB_APPEARANCE = 2, TAB_PLAYBACK = 3;
     private static final int[] AUDIO_LIMIT_VALUES = {0, 256, 512, 1024};
     private static final int[] PRELOAD_MODE_VALUES = {
             CacheSettings.PRELOAD_OFF,
@@ -39,21 +39,27 @@ public final class SettingsActivity extends Activity {
             PlaybackSettings.MODE_SEQUENTIAL,
             PlaybackSettings.MODE_SINGLE_LOOP
     };
+    private static final int[] HOME_STYLE_VALUES = {
+            HomeAppearanceSettings.CLASSIC,
+            HomeAppearanceSettings.AURORA,
+            HomeAppearanceSettings.GLASS
+    };
 
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
     private ConfigStore store;
     private CacheSettings cacheSettings;
     private PlaybackSettings playbackSettings;
+    private HomeAppearanceSettings homeAppearanceSettings;
     private EditText name, url, username, password;
     private TextView message, serverStatus;
     private Button save, serverButton, addButton, deleteButton;
-    private Button tabConnection, tabCache, tabPlayback;
-    private ScrollView connectionScroll, cacheScroll, playbackScroll;
-    private Button audioLimitButton, preloadModeButton, playbackModeButton;
+    private Button tabConnection, tabCache, tabAppearance, tabPlayback;
+    private ScrollView connectionScroll, cacheScroll, appearanceScroll, playbackScroll;
+    private Button audioLimitButton, preloadModeButton, playbackModeButton, homeStyleButton;
     private Switch autoPlayOnStartupSwitch;
     private Button clearLibraryButton, clearAudioButton, refreshButton;
-    private TextView librarySize, audioSize, cacheMessage, playbackMessage;
+    private TextView librarySize, audioSize, cacheMessage, playbackMessage, homeStyleMessage;
     private ProgressBar cacheProgress;
     private List<ConfigStore.Profile> profiles = new ArrayList<>();
     // Preserve the saved source when editing connections created by earlier versions.
@@ -74,12 +80,14 @@ public final class SettingsActivity extends Activity {
         GlassUi.surface(findViewById(R.id.settings_cache_options_pane), 22);
         GlassUi.surface(findViewById(R.id.settings_cache_usage_pane), 22);
         GlassUi.surface(findViewById(R.id.settings_playback_pane), 22);
+        GlassUi.surface(findViewById(R.id.settings_home_appearance_pane), 22);
         GlassUi.row(findViewById(R.id.cache_library_row));
         GlassUi.row(findViewById(R.id.cache_audio_row));
         fitSettingsRows();
         store = new ConfigStore(this);
         cacheSettings = new CacheSettings(this);
         playbackSettings = new PlaybackSettings(this);
+        homeAppearanceSettings = new HomeAppearanceSettings(this);
         name = findViewById(R.id.server_name);
         url = findViewById(R.id.server_url);
         username = findViewById(R.id.username);
@@ -93,13 +101,18 @@ public final class SettingsActivity extends Activity {
         GlassUi.primary(save);
         tabConnection = findViewById(R.id.settings_tab_connection);
         tabCache = findViewById(R.id.settings_tab_cache);
+        tabAppearance = findViewById(R.id.settings_tab_appearance);
         tabPlayback = findViewById(R.id.settings_tab_playback);
         connectionScroll = findViewById(R.id.settings_scroll);
         cacheScroll = findViewById(R.id.settings_cache_scroll);
+        appearanceScroll = findViewById(R.id.settings_appearance_scroll);
         playbackScroll = findViewById(R.id.settings_playback_scroll);
         audioLimitButton = findViewById(R.id.cache_audio_limit_button);
         preloadModeButton = findViewById(R.id.cache_preload_mode_button);
         playbackModeButton = findViewById(R.id.playback_mode_button);
+        homeStyleButton = findViewById(R.id.home_style_button);
+        homeStyleMessage = findViewById(R.id.home_style_message);
+        renderHomeStyle(homeAppearanceSettings.style());
         autoPlayOnStartupSwitch = findViewById(R.id.playback_auto_play_on_startup);
         clearLibraryButton = findViewById(R.id.cache_clear_library_button);
         clearAudioButton = findViewById(R.id.cache_clear_audio_button);
@@ -113,6 +126,7 @@ public final class SettingsActivity extends Activity {
         findViewById(R.id.back_button).setOnClickListener(view -> onBackPressed());
         tabConnection.setOnClickListener(view -> selectTab(TAB_CONNECTION));
         tabCache.setOnClickListener(view -> selectTab(TAB_CACHE));
+        tabAppearance.setOnClickListener(view -> selectTab(TAB_APPEARANCE));
         tabPlayback.setOnClickListener(view -> selectTab(TAB_PLAYBACK));
         save.setOnClickListener(view -> saveConnection());
         serverButton.setOnClickListener(view -> chooseServer());
@@ -121,6 +135,7 @@ public final class SettingsActivity extends Activity {
         audioLimitButton.setOnClickListener(view -> chooseAudioLimit());
         preloadModeButton.setOnClickListener(view -> choosePreloadMode());
         playbackModeButton.setOnClickListener(view -> choosePlaybackMode());
+        homeStyleButton.setOnClickListener(view -> chooseHomeStyle());
         clearLibraryButton.setOnClickListener(view -> confirmClear(true));
         clearAudioButton.setOnClickListener(view -> confirmClear(false));
         refreshButton.setOnClickListener(view -> refreshCacheSizes());
@@ -217,14 +232,17 @@ public final class SettingsActivity extends Activity {
     // ---- tabs -----------------------------------------------------------------
 
     private void selectTab(int value) {
-        if (value != TAB_CONNECTION && value != TAB_CACHE && value != TAB_PLAYBACK) value = TAB_CONNECTION;
+        if (value != TAB_CONNECTION && value != TAB_CACHE && value != TAB_APPEARANCE
+                && value != TAB_PLAYBACK) value = TAB_CONNECTION;
         tab = value;
         if (tab != TAB_CONNECTION) hideKeyboard();
         connectionScroll.setVisibility(tab == TAB_CONNECTION ? View.VISIBLE : View.GONE);
         cacheScroll.setVisibility(tab == TAB_CACHE ? View.VISIBLE : View.GONE);
+        appearanceScroll.setVisibility(tab == TAB_APPEARANCE ? View.VISIBLE : View.GONE);
         playbackScroll.setVisibility(tab == TAB_PLAYBACK ? View.VISIBLE : View.GONE);
         styleTab(tabConnection, tab == TAB_CONNECTION);
         styleTab(tabCache, tab == TAB_CACHE);
+        styleTab(tabAppearance, tab == TAB_APPEARANCE);
         styleTab(tabPlayback, tab == TAB_PLAYBACK);
         if (tab == TAB_CACHE && !cacheBusy) refreshCacheSizes();
     }
@@ -233,7 +251,9 @@ public final class SettingsActivity extends Activity {
         button.setSelected(active);
         button.setTextColor(getColor(active ? R.color.accent : R.color.text_secondary));
         int label = button == tabConnection ? R.string.settings_tab_connection
-                : button == tabCache ? R.string.settings_tab_cache : R.string.settings_tab_playback;
+                : button == tabCache ? R.string.settings_tab_cache
+                : button == tabAppearance ? R.string.settings_tab_appearance
+                : R.string.settings_tab_playback;
         button.setText(active ? getString(label) + " · 当前" : getString(label));
     }
 
@@ -657,6 +677,43 @@ public final class SettingsActivity extends Activity {
     private void showPlaybackMessage(int resourceId, boolean error) {
         playbackMessage.setText(resourceId);
         playbackMessage.setTextColor(getColor(error ? R.color.error : R.color.text_secondary));
+    }
+
+    // ---- home appearance --------------------------------------------------------
+
+    private void chooseHomeStyle() {
+        if (gone()) return;
+        int current = homeAppearanceSettings.style();
+        int checked = indexOf(HOME_STYLE_VALUES, current);
+        String[] options = getResources().getStringArray(R.array.home_style_options);
+        AlertDialog sheet = new AlertDialog.Builder(this)
+                .setTitle(R.string.home_style_label)
+                .setSingleChoiceItems(options, checked, (dialog, which) -> {
+                    int value = HOME_STYLE_VALUES[which];
+                    if (homeAppearanceSettings.setStyle(value)) {
+                        renderHomeStyle(value);
+                        showHomeStyleMessage(R.string.home_style_saved, false);
+                    } else {
+                        renderHomeStyle(current);
+                        showHomeStyleMessage(R.string.home_style_save_error, true);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+        GlassUi.dialog(sheet);
+    }
+
+    private void renderHomeStyle(int value) {
+        int index = indexOf(HOME_STYLE_VALUES, value);
+        if (index < 0) index = 2;
+        String label = getResources().getStringArray(R.array.home_style_options)[index];
+        homeStyleButton.setText(getString(R.string.home_style_current, label));
+    }
+
+    private void showHomeStyleMessage(int resourceId, boolean error) {
+        homeStyleMessage.setText(resourceId);
+        homeStyleMessage.setTextColor(getColor(error ? R.color.error : R.color.text_secondary));
     }
 
     private static int indexOf(int[] values, int value) {

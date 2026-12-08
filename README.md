@@ -14,6 +14,12 @@
 
 [播放器截图](artifacts/glass/player.png) · [音乐库截图](artifacts/glass/library.png) · [设置截图](artifacts/glass/settings-connection.png)
 
+## 首页样式
+
+在「设置 → 外观 → 首页外观」中选择「经典」「极光」「玻璃」，保存后返回首页生效，默认使用玻璃。
+
+三种样式共用当前首页结构，保留顶部的音乐库、播放队列和设置入口。经典使用绿色实色控件并跟随系统明暗模式；极光使用蓝紫光带和渐变圆形控件；玻璃沿用现有透明折射材质。音乐库、队列、设置和对话框始终保持玻璃外观。切换样式不重建首页、不重新加载播放队列，播放进度继续保留。
+
 ## v1.4 设置分页与播放模式
 
 播放器右上角入口统一为「设置」。进入后分为「连接」「缓存」「播放」三个页签，页签内的改动均立即保存，切换页签不会丢失已填写但未保存的连接表单。
@@ -112,6 +118,15 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tests/cache-smoke.ps1 -Device emul
 演示服务仅监听本机。脚本通过 ADB reverse 转发演示端口，仅允许 emulator-* 设备，会把该模拟器中的连接设置改为演示账户；不会操作连接的实体手机。演示曲库包含 3 张专辑、1 个歌单和 107 首可播放曲目，用于验证跨页浏览。界面截图保存在 `artifacts/library/`。
 
 播放计时持续更新时，`uiautomator dump` 可能无法等到界面空闲。安装上述 AndroidTest APK 后，曲库、离线曲库、缓存和多服务器冒烟脚本会自动使用独立测试进程中的 `UiSnapshotInstrumentation`，直接读取当前无障碍树，不重启播放器；密码节点仅写入等长掩码。未安装测试 APK 时仍可回退到系统快照，但无法取得新快照时会明确失败，避免复用旧 XML。
+
+首页样式回归使用同一演示服务和已安装的 AndroidTest APK，仅允许可丢弃模拟器：
+
+```powershell
+adb -s emulator-5580 reverse tcp:8798 tcp:8798
+adb -s emulator-5580 shell am instrument -w -e demoPort 8798 io.github.gonicdrive.test/io.github.gonicdrive.HomeAppearanceInstrumentation
+```
+
+该测试通过真实设置对话框连续选择六次样式，检查首页实例、安全区内边距、队列与播放连续性，以及其他页面的玻璃外观；同时覆盖软件 Canvas 绘制。提供 `demoPort` 会加载演示连接并替换测试模拟器的播放队列，结束时暂停播放，恢复原连接和首页偏好。省略 `demoPort` 可只验证外观流程。首页软件渲染预览保存在模拟器应用外部文件目录的 `home-appearance/` 下，可用 `adb pull` 导出。
 
 清理中断的冷启动恢复可单独验证（会清空所选模拟器中本应用的数据）：
 

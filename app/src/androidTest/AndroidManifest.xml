@@ -21,6 +21,11 @@
         android:functionalTest="true"
         android:label="Responsive layout checks" />
     <instrumentation
+        android:name="io.github.gonicdrive.HomeAppearanceInstrumentation"
+        android:targetPackage="io.github.gonicdrive"
+        android:functionalTest="true"
+        android:label="Home appearance checks" />
+    <instrumentation
         android:name="io.github.gonicdrive.UiSnapshotInstrumentation"
         android:targetPackage="io.github.gonicdrive.test"
         android:functionalTest="true"

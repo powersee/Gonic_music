@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Classic retains its original system night-mode palette, confined to the homepage. -->
+    <color name="classic_home_background">#101416</color>
+    <color name="classic_home_surface">#1D2529</color>
+    <color name="classic_home_pressed">#303E44</color>
+    <color name="classic_home_primary">#F3F5F4</color>
+    <color name="classic_home_secondary">#AEBDB8</color>
+    <color name="classic_home_accent">#B8E9D5</color>
+    <color name="classic_home_on_accent">#102A23</color>
+    <color name="classic_home_outline">#71827C</color>
+    <color name="classic_home_error">#FFB4AB</color>
+    <color name="classic_home_track">#3C5048</color>
+</resources>
