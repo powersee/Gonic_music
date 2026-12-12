@@ -43,7 +43,8 @@ public final class LibraryActivity extends Activity {
     private final LibraryAdapter adapter = new LibraryAdapter();
     private String tab = ALBUMS, detailId = "", detailTitle = "", loadedOwner = "";
     private int offset, generation, queueIndex = -1;
-    private boolean loading, refreshing, selecting, destroyed, pageHasMore, firstStart = true;
+    private int browsePosition, browseTop;
+    private boolean restoreBrowseScroll, loading, refreshing, selecting, destroyed, pageHasMore, firstStart = true;
     private LibraryRepository repository;
     private LibraryRepository.Query activeQuery;
     private LibraryRepository.Snapshot displayedSnapshot;
@@ -104,6 +105,9 @@ public final class LibraryActivity extends Activity {
             detailId = state.getString("detail_id", "");
             detailTitle = state.getString("detail_title", "");
             offset = Math.max(0, state.getInt("offset"));
+            browsePosition = Math.max(0, state.getInt("browse_position"));
+            browseTop = state.getInt("browse_top");
+            restoreBrowseScroll = state.getBoolean("restore_browse_scroll", false);
         } else if (getIntent().getBooleanExtra("queue", false)) tab = QUEUE;
         load();
     }
@@ -175,6 +179,10 @@ public final class LibraryActivity extends Activity {
         final LibraryRepository.Query query = queryFor(tab, detailId, offset);
         final boolean sameQuery = query.equals(activeQuery);
         final boolean hadDisplay = sameQuery && displayedSnapshot != null;
+        final boolean restoreBrowse = restoreBrowseScroll && detailId.isEmpty()
+                && (ALBUMS.equals(tab) || PLAYLISTS.equals(tab));
+        final int targetPosition = restoreBrowse ? browsePosition : 0;
+        final int targetTop = restoreBrowse ? browseTop : 0;
         final String previousOwner = hadDisplay ? loadedOwner : "";
         final int previousPosition = hadDisplay ? list.getFirstVisiblePosition() : 0;
         final View firstChild = hadDisplay ? list.getChildAt(0) : null;
@@ -220,8 +228,10 @@ public final class LibraryActivity extends Activity {
                         if (cachedResult.owner.equals(connection.namespace)) {
                             displaySnapshot(cachedResult);
                             restoreScroll(hadDisplay, previousPosition, previousTop);
+                            restoreScroll(restoreBrowse, targetPosition, targetTop);
                         }
                         if (cachedResult.fresh() && !forceNetwork) {
+                            if (restoreBrowse) restoreBrowseScroll = false;
                             loading = false;
                             refreshing = false;
                             finishContentMessage();
@@ -241,6 +251,8 @@ public final class LibraryActivity extends Activity {
                             || !connection.namespace.equals(fetched.owner)) return;
                     displaySnapshot(fetched);
                     restoreScroll(hadDisplay, previousPosition, previousTop);
+                    restoreScroll(restoreBrowse, targetPosition, targetTop);
+                    if (restoreBrowse) restoreBrowseScroll = false;
                     loading = false;
                     refreshing = false;
                     finishContentMessage();
@@ -350,9 +362,11 @@ public final class LibraryActivity extends Activity {
     private void openItem(int position) {
         if (loading || selecting || position < 0 || position >= itemCount()) return;
         if (ALBUMS.equals(tab) && detailId.isEmpty()) {
+            saveBrowseScroll();
             Album album = albums.get(position);
             detailId = album.id; detailTitle = album.name; load();
         } else if (PLAYLISTS.equals(tab) && detailId.isEmpty()) {
+            saveBrowseScroll();
             Playlist playlist = playlists.get(position);
             detailId = playlist.id; detailTitle = playlist.name; load();
         } else playSong(position);
@@ -496,6 +510,13 @@ public final class LibraryActivity extends Activity {
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private static String duration(long seconds) { return seconds <= 0 ? "--:--" : String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60); }
 
+    private void saveBrowseScroll() {
+        browsePosition = list.getFirstVisiblePosition();
+        View firstChild = list.getChildAt(0);
+        browseTop = firstChild == null ? 0 : firstChild.getTop();
+        restoreBrowseScroll = true;
+    }
+
     private void navigateBack() {
         if (selecting) return;
         if (detailId.isEmpty()) finish();
@@ -507,6 +528,9 @@ public final class LibraryActivity extends Activity {
         state.putString("detail_id", detailId);
         state.putString("detail_title", detailTitle);
         state.putInt("offset", offset);
+        state.putInt("browse_position", browsePosition);
+        state.putInt("browse_top", browseTop);
+        state.putBoolean("restore_browse_scroll", restoreBrowseScroll);
         super.onSaveInstanceState(state);
     }
     @Override protected void onStop() {
