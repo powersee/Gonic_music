@@ -73,6 +73,10 @@
 
 ## 构建与验证
 
+在 GitHub 上手动构建时，先将工作流合入默认分支。在 **Actions → 构建调试 APK → Run workflow** 选择分支并运行。成功后，在该次运行页面的 **Artifacts** 下载 `GonicDrive-debug`，解压得到 `app-debug.apk`。
+
+GitHub 托管的运行器每次都会生成新的调试签名，无法直接覆盖安装使用其他签名的版本。
+
 本机环境已通过 `tools/build.ps1` 配置 JDK 和 Android SDK：
 
 ```powershell
