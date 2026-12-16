@@ -2,9 +2,11 @@
 
 面向横屏使用的 Android 音乐播放器，通过 Subsonic API 连接 Gonic，直接播放服务器提供的音频流。支持 Android 10（API 29）及以上版本。
 
-![playing](artifacts/glass/player.png)
+![playing](artifacts/home.png)
 
 ## glass 分支：液态玻璃界面
+
+![glass](artifacts/home-appearance/glass.png)
 
 播放器、音乐库、连接 / 缓存 / 播放设置及原生对话框使用统一的蓝青色透明玻璃材质，保留横屏布局、中文操作标签、键盘焦点和至少 48dp 的操作目标。播放器采用圆形玻璃控制键；音乐库和设置采用左侧页签与右侧内容面板。缓存设置在宽屏并排显示，空间不足或字体放大时自动上下排列。
 
